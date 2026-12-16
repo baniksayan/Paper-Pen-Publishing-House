@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:paper_pen_publishing_house/domain/models/book.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_cover_plate.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/tilt_3d_card.dart';
 
 /// Editorial book card displaying verified pricing/stock transparently and
 /// keeping detail preview & action buttons as non-nested accessible siblings.
@@ -28,8 +29,12 @@ class BookCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final discount = book.verifiedDiscountPercent;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return Tilt3DCard(
+      maxTiltRadians: 0.04,
+      hoverScale: 1.012,
+      borderRadius: 14,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -196,6 +201,7 @@ class BookCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 

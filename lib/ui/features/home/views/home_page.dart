@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
-import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/view_models/home_view_model.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/views/sections/affordable_reading_section.dart';
@@ -77,18 +77,19 @@ class _HomePageState extends State<HomePage> {
           siteConfig: vm.siteConfig,
           enquiryBag: widget.enquiryBag,
           launcher: widget.launcher,
-          body: vm.isLoading
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 120),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.deepBurgundy,
-                      semanticsLabel: 'Loading Paper Pen Publishing House',
-                    ),
-                  ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          body: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOut,
+            child: vm.isLoading
+                ? const LiteraryLoadingView(
+                    key: ValueKey('loading-home'),
+                    message:
+                        'Preparing books, book fair updates, and our story...',
+                    variant: LiteraryLoadingVariant.editorialPage,
+                  )
+                : Column(
+                    key: const ValueKey('loaded-home'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     HeroSection(
                       siteConfig: vm.siteConfig,
@@ -99,7 +100,10 @@ class _HomePageState extends State<HomePage> {
                       onDiscoverFairs: () =>
                           _scrollToSection(_bookFairsKey, _bookFairsFocus),
                     ),
-                    OurStorySection(siteConfig: vm.siteConfig),
+                    OurStorySection(
+                      siteConfig: vm.siteConfig,
+                      launcher: widget.launcher,
+                    ),
                     Focus(
                       focusNode: _exploreBooksFocus,
                       child: KeyedSubtree(
@@ -124,6 +128,7 @@ class _HomePageState extends State<HomePage> {
                           upcomingNotice: vm.upcomingEventsNotice,
                           upcomingEvents: vm.upcomingEvents,
                           historyEvents: vm.historyEvents,
+                          galleryPhotos: vm.galleryPhotos,
                           siteConfig: vm.siteConfig,
                           launcher: widget.launcher,
                         ),
@@ -153,6 +158,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
+          ),
         );
       },
     );

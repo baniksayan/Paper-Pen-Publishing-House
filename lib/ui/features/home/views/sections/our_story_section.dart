@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/tilt_3d_card.dart';
 
-/// Section 02 — Our Story since 2022 across North Bengal book fairs.
+/// Section 02 — Our Story since 2022 & Founder Sayan Banik (Software Engineer & Author).
 class OurStorySection extends StatelessWidget {
   /// Creates an [OurStorySection].
   const OurStorySection({
     super.key,
     required this.siteConfig,
+    required this.launcher,
     this.showFullPageLink = true,
   });
 
   final SiteConfig siteConfig;
+  final ExternalLauncherService launcher;
   final bool showFullPageLink;
 
   @override
@@ -23,22 +27,27 @@ class OurStorySection extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= AppBreakpoints.desktop;
 
-    final imageCard = Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.paperWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderSand),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: AspectRatio(
-          aspectRatio: 4 / 3,
-          child: Image.asset(
-            'assets/images/literary_reading_corner.jpg',
-            fit: BoxFit.cover,
-            semanticLabel:
-                'Warm sunlit wooden bookshelf filled with classic books beside a cozy reading chair',
+    final imageCard = Tilt3DCard(
+      maxTiltRadians: 0.04,
+      hoverScale: 1.01,
+      borderRadius: 16,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: AppColors.paperWhite,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.borderSand),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Image.asset(
+              'assets/images/literary_reading_corner.jpg',
+              fit: BoxFit.cover,
+              semanticLabel:
+                  'Warm sunlit wooden bookshelf filled with classic books beside a cozy reading chair',
+            ),
           ),
         ),
       ),
@@ -53,7 +62,7 @@ class OurStorySection extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'Paper Pen Publishing House began its journey at the Cooch Behar Book Fair in 2022, founded by Sayan Banik and co-founded by Rahul Kumar Routh with a heartfelt conviction: people who genuinely love reading should never be priced out by steep retail MRPs.',
+          'Paper Pen Publishing House began its journey at the Cooch Behar Book Fair in ${siteConfig.establishedYear}, founded by ${siteConfig.founder} and co-founded by ${siteConfig.coFounder} with a heartfelt conviction: people who genuinely love reading should never be priced out by steep retail MRPs.',
           style: textTheme.bodyLarge,
         ),
         const SizedBox(height: 14),
@@ -61,12 +70,85 @@ class OurStorySection extends StatelessWidget {
           'What started as a welcoming book fair stall soon grew through word of mouth and returning readers. Encouraged by North Bengal\'s reading community, we brought our shelves to Dinhata Book Fair and expanded into Alipurduar Book Fair — meeting students, families, and lifelong book lovers face to face.',
           style: textTheme.bodyLarge?.copyWith(color: AppColors.charcoalMuted),
         ),
-        const SizedBox(height: 14),
-        Text(
-          'Today, we operate through book fair stalls rather than a permanent physical shop, and we are thoughtfully laying the groundwork for online book ordering and an eventual permanent bookstore.',
-          style: textTheme.bodyMedium,
+        const SizedBox(height: 16),
+        // Founder's Story Spotlight Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.paperWhite,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.borderSand),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.mutedRoseSoft,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'FOUNDER\'S NOTE',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppColors.deepBurgundy,
+                        fontSize: 10.5,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${siteConfig.founder} • ${siteConfig.founderRole}',
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.warmBrown,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                siteConfig.founderStory,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.charcoal,
+                ),
+              ),
+              if (siteConfig.hasConfirmedFounderInstagram) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  link: true,
+                  child: TextButton(
+                    onPressed: () => launcher.openUri(
+                      Uri.parse(siteConfig.founderInstagramUrl!),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.camera_alt_outlined, size: 17),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Founder Instagram (${siteConfig.founderInstagramHandle ?? "@sayanbanikauthor"})',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 18),
         const Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -86,11 +168,14 @@ class OurStorySection extends StatelessWidget {
           ],
         ),
         if (showFullPageLink) ...[
-          const SizedBox(height: 20),
-          TextButton.icon(
-            onPressed: () => context.go('/story'),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-            label: const Text('Read Our Full Story & Vision'),
+          const SizedBox(height: 18),
+          Semantics(
+            link: true,
+            child: TextButton.icon(
+              onPressed: () => context.go('/story'),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+              label: const Text('Read Our Full Story & Vision'),
+            ),
           ),
         ],
       ],
@@ -131,30 +216,30 @@ class _MilestoneBadge extends StatelessWidget {
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.paperWhite,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.borderSand),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: textTheme.titleLarge?.copyWith(
-              color: AppColors.deepBurgundy,
-              fontSize: 18,
+        decoration: BoxDecoration(
+          color: AppColors.paperWhite,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.borderSand),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: textTheme.titleLarge?.copyWith(
+                color: AppColors.deepBurgundy,
+                fontSize: 18,
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            caption,
-            style: textTheme.bodySmall?.copyWith(fontSize: 12.5),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              caption,
+              style: textTheme.bodySmall?.copyWith(fontSize: 12.5),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

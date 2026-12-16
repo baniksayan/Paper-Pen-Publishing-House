@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/tilt_3d_card.dart';
 
-/// Section 01 — Editorial Homepage Hero introducing Paper Pen Publishing House.
+/// Section 01 — Editorial Homepage Hero with interactive 3D studio showcase.
 class HeroSection extends StatelessWidget {
   /// Creates a [HeroSection].
   const HeroSection({
@@ -117,7 +118,7 @@ class HeroSection extends StatelessWidget {
       ],
     );
 
-    final visualColumn = _HeroPhotographyCard();
+    final visualColumn = _Hero3DShowcaseCard();
 
     return Container(
       width: double.infinity,
@@ -151,56 +152,63 @@ class HeroSection extends StatelessWidget {
   }
 }
 
-class _HeroPhotographyCard extends StatelessWidget {
+class _Hero3DShowcaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.paperWhite,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderSand),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: Image.asset(
-                'assets/images/hero_literary_table.jpg',
-                fit: BoxFit.cover,
-                semanticLabel:
-                    'Warm wooden bookstore table with stacked clothbound books and an open book with a brass bookmark',
+    return Tilt3DCard(
+      maxTiltRadians: 0.055,
+      hoverScale: 1.018,
+      borderRadius: 20,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.paperWhite,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.borderSand),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Image.asset(
+                  'assets/images/hero_3d_books_showcase.jpg',
+                  fit: BoxFit.cover,
+                  semanticLabel:
+                      '3D studio render of three floating linen hardcover books in deep burgundy, ivory, and sage beside a brass fountain pen',
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome_outlined,
-                  size: 16,
-                  color: AppColors.deepBurgundy,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'A book is not a luxury. It\'s a world waiting to be discovered.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.warmBrown,
-                      fontStyle: FontStyle.italic,
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                children: [
+                  const ExcludeSemantics(
+                    child: Icon(
+                      Icons.auto_awesome_outlined,
+                      size: 16,
+                      color: AppColors.deepBurgundy,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'A book is not a luxury. It\'s a world waiting to be discovered.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.warmBrown,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -217,7 +225,9 @@ class _TrustNote extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: AppColors.deepBurgundy),
+        ExcludeSemantics(
+          child: Icon(icon, size: 15, color: AppColors.deepBurgundy),
+        ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

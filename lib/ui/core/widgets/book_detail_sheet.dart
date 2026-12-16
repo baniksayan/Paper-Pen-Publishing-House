@@ -23,6 +23,7 @@ Future<void> showBookDetailModal({
     context: context,
     builder: (dialogContext) => Semantics(
       scopesRoute: true,
+      explicitChildNodes: true,
       namesRoute: true,
       role: SemanticsRole.dialog,
       label: 'Book details for ${book.title}',

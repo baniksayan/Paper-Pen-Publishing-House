@@ -10,8 +10,19 @@ class BooksViewModel extends ChangeNotifier {
   BooksViewModel({
     required BookCatalogRepository catalogRepository,
     FilterBooksUseCase filterUseCase = const FilterBooksUseCase(),
-  })  : _catalogRepository = catalogRepository,
-        _filterUseCase = filterUseCase;
+    String? initialGenreLabel,
+  }) : _catalogRepository = catalogRepository,
+       _filterUseCase = filterUseCase {
+    if (initialGenreLabel != null && initialGenreLabel.isNotEmpty) {
+      _selectedGenre = BookGenre.tryParse(initialGenreLabel);
+    }
+    final cached = _catalogRepository.cachedCatalog;
+    if (cached != null) {
+      _catalogNotice = cached.catalogNotice;
+      _allBooks = cached.books;
+      _isLoading = false;
+    }
+  }
 
   final BookCatalogRepository _catalogRepository;
   final FilterBooksUseCase _filterUseCase;
@@ -57,10 +68,20 @@ class BooksViewModel extends ChangeNotifier {
 
   /// Loads catalog data and applies optional initial genre/collection from URL query.
   Future<void> load({String? initialGenreLabel}) async {
-    _isLoading = true;
     if (initialGenreLabel != null && initialGenreLabel.isNotEmpty) {
       _selectedGenre = BookGenre.tryParse(initialGenreLabel);
     }
+
+    final cached = _catalogRepository.cachedCatalog;
+    if (cached != null) {
+      _catalogNotice = cached.catalogNotice;
+      _allBooks = cached.books;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
     notifyListeners();
 
     try {

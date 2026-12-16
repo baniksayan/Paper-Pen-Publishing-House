@@ -25,6 +25,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/gallery/
     - assets/data/
 
   fonts:

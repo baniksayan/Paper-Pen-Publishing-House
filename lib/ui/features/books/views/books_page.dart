@@ -8,6 +8,8 @@ import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_detail_sheet.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_grid.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/platform_adaptive_dropdown.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 import 'package:paper_pen_publishing_house/ui/features/books/view_models/books_view_model.dart';
@@ -42,8 +44,13 @@ class _BooksPageState extends State<BooksPage> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    _viewModel = BooksViewModel(catalogRepository: widget.catalogRepository);
-    _viewModel.load(initialGenreLabel: widget.initialGenreLabel);
+    _viewModel = BooksViewModel(
+      catalogRepository: widget.catalogRepository,
+      initialGenreLabel: widget.initialGenreLabel,
+    );
+    if (_viewModel.isLoading) {
+      _viewModel.load(initialGenreLabel: widget.initialGenreLabel);
+    }
   }
 
   @override
@@ -118,19 +125,19 @@ class _BooksPageState extends State<BooksPage> {
               SectionSurface(
                 useCreamBackground: false,
                 verticalPadding: 40,
-                child: vm.isLoading
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 80),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.deepBurgundy,
-                            semanticsLabel: 'Loading book catalogue',
-                          ),
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOut,
+                  child: vm.isLoading
+                      ? const LiteraryLoadingView(
+                          key: ValueKey('loading-books'),
+                          message: 'Arranging curated shelves across 10 genres...',
+                          variant: LiteraryLoadingVariant.catalogGrid,
+                        )
+                      : Column(
+                          key: const ValueKey('loaded-books'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           _buildControls(vm, textTheme),
                           const SizedBox(height: 18),
                           Semantics(
@@ -166,6 +173,7 @@ class _BooksPageState extends State<BooksPage> {
                             ),
                         ],
                       ),
+                ),
               ),
             ],
           );
@@ -195,21 +203,18 @@ class _BooksPageState extends State<BooksPage> {
       ),
     );
 
-    final sortField = DropdownButtonFormField<BookSortOption>(
-      initialValue: vm.sortOption,
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Sort by'),
-      items: BookSortOption.values
+    final sortField = PlatformAdaptiveDropdown<BookSortOption>(
+      label: 'Sort by',
+      value: vm.sortOption,
+      options: BookSortOption.values
           .map(
-            (opt) => DropdownMenuItem<BookSortOption>(
+            (opt) => AdaptiveDropdownOption<BookSortOption>(
               value: opt,
-              child: Text(opt.label),
+              label: opt.label,
             ),
           )
           .toList(),
-      onChanged: (v) {
-        if (v != null) vm.setSortOption(v);
-      },
+      onChanged: vm.setSortOption,
     );
 
     return Column(

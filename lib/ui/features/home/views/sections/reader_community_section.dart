@@ -108,20 +108,45 @@ class ReaderCommunitySection extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'We only publish genuine reader reviews and fair photographs shared with permission. Official Instagram highlights and verified reader notes will be featured here once confirmed.',
+                          'We only publish genuine reader reviews and fair photographs shared with permission. Follow our official Instagram (${siteConfig.instagramHandle ?? "@paper_pen_publishing_house"}) for book fair updates, stall moments, and new arrivals.',
                           style: textTheme.bodyMedium,
                         ),
                       ],
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => launcher.openUri(
-                      siteConfig.buildWhatsappUri(
-                        'Hello Paper Pen Publishing House! I visited your stall and would love to share a reader review or book fair moment.',
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      if (siteConfig.hasConfirmedInstagram)
+                        FilledButton(
+                          onPressed: () => launcher.openUri(
+                            Uri.parse(siteConfig.instagramUrl!),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.camera_alt_outlined, size: 17),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  siteConfig.instagramHandle ??
+                                      'Official Instagram',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => launcher.openUri(
+                          siteConfig.buildWhatsappUri(
+                            'Hello Paper Pen Publishing House! I visited your stall and would love to share a reader review or book fair moment.',
+                          ),
+                        ),
+                        icon: const Icon(Icons.rate_review_outlined, size: 17),
+                        label: const Text('Share Your Stall Story'),
                       ),
-                    ),
-                    icon: const Icon(Icons.rate_review_outlined, size: 17),
-                    label: const Text('Share Your Stall Story'),
+                    ],
                   ),
                 ],
               ),

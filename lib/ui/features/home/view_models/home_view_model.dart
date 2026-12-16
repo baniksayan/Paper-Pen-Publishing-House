@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:paper_pen_publishing_house/data/repositories/catalog_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/community_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/events_repository.dart';
+import 'package:paper_pen_publishing_house/data/repositories/gallery_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/site_config_repository.dart';
 import 'package:paper_pen_publishing_house/domain/models/book.dart';
 import 'package:paper_pen_publishing_house/domain/models/book_fair_event.dart';
 import 'package:paper_pen_publishing_house/domain/models/community_models.dart';
+import 'package:paper_pen_publishing_house/domain/models/gallery_photo.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/domain/use_cases/filter_books_use_case.dart';
 
@@ -18,17 +20,20 @@ class HomeViewModel extends ChangeNotifier {
     required BookFairRepository bookFairRepository,
     required CommunityRepository communityRepository,
     required SiteConfigRepository siteConfigRepository,
+    required GalleryRepository galleryRepository,
     FilterBooksUseCase filterUseCase = const FilterBooksUseCase(),
   })  : _catalogRepository = catalogRepository,
         _bookFairRepository = bookFairRepository,
         _communityRepository = communityRepository,
         _siteConfigRepository = siteConfigRepository,
+        _galleryRepository = galleryRepository,
         _filterUseCase = filterUseCase;
 
   final BookCatalogRepository _catalogRepository;
   final BookFairRepository _bookFairRepository;
   final CommunityRepository _communityRepository;
   final SiteConfigRepository _siteConfigRepository;
+  final GalleryRepository _galleryRepository;
   final FilterBooksUseCase _filterUseCase;
 
   bool _isLoading = true;
@@ -63,6 +68,9 @@ class HomeViewModel extends ChangeNotifier {
 
   List<FaqItem> _faqs = const [];
   List<FaqItem> get faqs => _faqs;
+
+  List<GalleryPhoto> _galleryPhotos = const [];
+  List<GalleryPhoto> get galleryPhotos => _galleryPhotos;
 
   // Section 03 — Explore Books filter state
   String _searchQuery = '';
@@ -99,8 +107,12 @@ class HomeViewModel extends ChangeNotifier {
         BookFilterCriteria(collectionTag: _activeCollectionTag),
       );
 
-  /// Loads all homepage datasets concurrently.
-  Future<void> load() async {
+  /// Loads all homepage datasets concurrently, skipping reload if already ready.
+  Future<void> load({bool forceRefresh = false}) async {
+    if (!forceRefresh && !_isLoading && _allBooks.isNotEmpty) {
+      return;
+    }
+
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -111,12 +123,14 @@ class HomeViewModel extends ChangeNotifier {
         _catalogRepository.getCatalog(),
         _bookFairRepository.getSchedule(),
         _communityRepository.getCommunityData(),
+        _galleryRepository.getGallery(),
       ]);
 
       _siteConfig = results[0] as SiteConfig;
       final catalog = results[1] as BookCatalogSnapshot;
       final schedule = results[2] as BookFairScheduleSnapshot;
       final community = results[3] as CommunitySnapshot;
+      final gallery = results[4] as GallerySnapshot;
 
       _catalogNotice = catalog.catalogNotice;
       _allBooks = catalog.books;
@@ -126,6 +140,7 @@ class HomeViewModel extends ChangeNotifier {
       _testimonials = community.testimonials;
       _communityHighlights = community.highlights;
       _faqs = community.faqs;
+      _galleryPhotos = gallery.photos;
     } catch (err) {
       _errorMessage = 'Unable to load storefront data: $err';
     } finally {

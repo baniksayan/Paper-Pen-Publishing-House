@@ -436,6 +436,7 @@ Future<void> showEnquiryBagDialog({
     builder: (sheetContext) {
       return Semantics(
         scopesRoute: true,
+        explicitChildNodes: true,
         namesRoute: true,
         role: SemanticsRole.dialog,
         label: 'Your Book Enquiry List',
@@ -898,6 +899,19 @@ class SiteFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        if (siteConfig.hasConfirmedInstagram)
+          _FooterTextLink(
+            label:
+                'Instagram: ${siteConfig.instagramHandle ?? "@paper_pen_publishing_house"}',
+            onTap: () => launcher.openUri(Uri.parse(siteConfig.instagramUrl!)),
+          ),
+        if (siteConfig.hasConfirmedFounderInstagram)
+          _FooterTextLink(
+            label:
+                'Founder (${siteConfig.founder}): ${siteConfig.founderInstagramHandle ?? "@sayanbanikauthor"}',
+            onTap: () =>
+                launcher.openUri(Uri.parse(siteConfig.founderInstagramUrl!)),
+          ),
         Text(
           siteConfig.operatingRegion,
           style: textTheme.bodySmall?.copyWith(
@@ -906,9 +920,9 @@ class SiteFooter extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          siteConfig.hasConfirmedInstagram
-              ? 'Instagram: ${siteConfig.instagramHandle ?? siteConfig.instagramUrl}'
-              : 'Instagram & Facebook: Official links added upon confirmation',
+          siteConfig.hasConfirmedFacebook
+              ? 'Facebook: ${siteConfig.facebookPageName ?? siteConfig.facebookUrl}'
+              : 'Facebook: Official page added upon confirmation',
           style: textTheme.bodySmall?.copyWith(
             color: AppColors.mutedRoseLightOnDark,
             fontSize: 12.5,

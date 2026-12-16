@@ -28,6 +28,9 @@ class BookFairRepository {
 
   BookFairScheduleSnapshot? _cached;
 
+  /// Returns cached schedule synchronously if already loaded, else `null`.
+  BookFairScheduleSnapshot? get cachedSchedule => _cached;
+
   /// Loads and caches confirmed upcoming events and historical milestones.
   Future<BookFairScheduleSnapshot> getSchedule() async {
     if (_cached != null) return _cached!;

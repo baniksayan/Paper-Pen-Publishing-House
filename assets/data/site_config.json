@@ -1,6 +1,10 @@
 {
   "brandName": "Paper Pen Publishing House",
   "founder": "Sayan Banik",
+  "founderRole": "Software Engineer & Author",
+  "founderInstagramUrl": "https://www.instagram.com/sayanbanikauthor/",
+  "founderInstagramHandle": "@sayanbanikauthor",
+  "founderStory": "As a software engineer and published author, Sayan Banik co-founded Paper Pen Publishing House in 2022 alongside Rahul Kumar Routh to bridge the gap between readers and affordable books — combining engineering precision, author empathy, and community book fair energy across North Bengal.",
   "coFounder": "Rahul Kumar Routh",
   "establishedYear": 2022,
   "phoneDisplay": "+91 8768412832",
@@ -11,8 +15,8 @@
   "hasPermanentPhysicalStore": false,
   "onlineCheckoutEnabled": false,
   "socialLinks": {
-    "instagramUrl": null,
-    "instagramHandle": null,
+    "instagramUrl": "https://www.instagram.com/paper_pen_publishing_house/",
+    "instagramHandle": "@paper_pen_publishing_house",
     "facebookUrl": null,
     "facebookPageName": null
   },

@@ -28,6 +28,9 @@ class CommunityRepository {
 
   CommunitySnapshot? _cached;
 
+  /// Returns cached community snapshot synchronously if already loaded.
+  CommunitySnapshot? get cachedCommunityData => _cached;
+
   /// Loads and caches the community data.
   Future<CommunitySnapshot> getCommunityData() async {
     if (_cached != null) return _cached!;

@@ -26,6 +26,19 @@ class BookCatalogRepository {
 
   BookCatalogSnapshot? _cached;
 
+  /// Returns cached catalog synchronously if already loaded, else `null`.
+  BookCatalogSnapshot? get cachedCatalog => _cached;
+
+  /// Looks up a cached book synchronously by [id], or `null` if not cached/found.
+  Book? findCachedById(String id) {
+    final snapshot = _cached;
+    if (snapshot == null) return null;
+    for (final book in snapshot.books) {
+      if (book.id == id) return book;
+    }
+    return null;
+  }
+
   /// Loads and caches the curated book catalog from [assetPath].
   Future<BookCatalogSnapshot> getCatalog() async {
     if (_cached != null) return _cached!;

@@ -126,7 +126,35 @@ class _ContactSectionState extends State<ContactSection> {
           subtitle:
               'Book fairs across ${cfg.primaryFairs.join(", ")} (No permanent physical shop yet)',
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        if (cfg.hasConfirmedInstagram) ...[
+          _ContactInfoCard(
+            icon: Icons.camera_alt_outlined,
+            title: 'Official Instagram',
+            value: cfg.instagramHandle ?? '@paper_pen_publishing_house',
+            subtitle:
+                'Book fair updates, new arrivals, and reader highlights from Paper Pen Publishing House',
+            actionLabel: 'Open Instagram',
+            onTap: () => widget.launcher.openUri(Uri.parse(cfg.instagramUrl!)),
+            onSecondaryAction: () =>
+                widget.launcher.openUri(Uri.parse(cfg.instagramUrl!)),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (cfg.hasConfirmedFounderInstagram) ...[
+          _ContactInfoCard(
+            icon: Icons.person_outline_rounded,
+            title: 'Founder (${cfg.founder} — ${cfg.founderRole})',
+            value: cfg.founderInstagramHandle ?? '@sayanbanikauthor',
+            subtitle: 'Follow the founder\'s author journey & book fair notes',
+            actionLabel: 'Open Profile',
+            onTap: () =>
+                widget.launcher.openUri(Uri.parse(cfg.founderInstagramUrl!)),
+            onSecondaryAction: () =>
+                widget.launcher.openUri(Uri.parse(cfg.founderInstagramUrl!)),
+          ),
+          const SizedBox(height: 12),
+        ],
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
@@ -138,10 +166,12 @@ class _ContactSectionState extends State<ContactSection> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.public_outlined,
-                size: 18,
-                color: AppColors.warmBrown,
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.public_outlined,
+                  size: 18,
+                  color: AppColors.warmBrown,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -149,14 +179,14 @@ class _ContactSectionState extends State<ContactSection> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Instagram & Facebook',
+                      'Facebook',
                       style: textTheme.titleMedium?.copyWith(fontSize: 14.5),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      cfg.hasConfirmedInstagram || cfg.hasConfirmedFacebook
-                          ? 'Official social channels linked below.'
-                          : 'Official Instagram profile and Facebook page links will be published here once confirmed.',
+                      cfg.hasConfirmedFacebook
+                          ? 'Official Facebook page: ${cfg.facebookPageName ?? cfg.facebookUrl}'
+                          : 'Official Facebook page link will be added once confirmed.',
                       style: textTheme.bodySmall,
                     ),
                   ],

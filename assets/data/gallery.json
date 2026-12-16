@@ -1,0 +1,125 @@
+{
+  "galleryTitle": "Moments from Our Book Fair Stalls",
+  "gallerySubtitle": "Authentic snapshots from Paper Pen Publishing House book fair stalls — wooden shelves, evening display tables, Bengali & English collections, and readers browsing in person.",
+  "photos": [
+    {
+      "id": "gallery-01",
+      "assetPath": "assets/images/gallery/fair_gallery_01.jpg",
+      "caption": "Timber bookshelves lined with fiction and popular reads",
+      "category": "Shelf Display",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-02",
+      "assetPath": "assets/images/gallery/fair_gallery_02.jpg",
+      "caption": "Bengali literary editions and contemporary fiction on our stall table",
+      "category": "Bengali & Fiction",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-03",
+      "assetPath": "assets/images/gallery/fair_gallery_03.jpg",
+      "caption": "Colour-arranged paperbacks and hardcovers ready for fair visitors",
+      "category": "Shelf Display",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-04",
+      "assetPath": "assets/images/gallery/fair_gallery_04.jpg",
+      "caption": "Evening table rows featuring romance, fiction & regional favourites",
+      "category": "Stall Table",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-05",
+      "assetPath": "assets/images/gallery/fair_gallery_05.jpg",
+      "caption": "Full Paper Pen Publishing House stall setup with author showcase backdrop",
+      "category": "Stall Setup",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-06",
+      "assetPath": "assets/images/gallery/fair_gallery_06.jpg",
+      "caption": "Close-up of curated paperbacks arranged across tiered book racks",
+      "category": "Stall Table",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-07",
+      "assetPath": "assets/images/gallery/fair_gallery_07.jpg",
+      "caption": "Wide view of Paper Pen Publishing House table display and shelving",
+      "category": "Stall Setup",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-08",
+      "assetPath": "assets/images/gallery/fair_gallery_08.jpg",
+      "caption": "Front-facing book display built for effortless fair browsing",
+      "category": "Stall Table",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-09",
+      "assetPath": "assets/images/gallery/fair_gallery_09.jpg",
+      "caption": "Paper Pen Publishing House Stall No. 83 welcoming book fair visitors",
+      "category": "Stall No. 83",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-10",
+      "assetPath": "assets/images/gallery/fair_gallery_10.jpg",
+      "caption": "Close-up of international thrillers, classics, romance & Bengali titles",
+      "category": "Curated Table",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-11",
+      "assetPath": "assets/images/gallery/fair_gallery_11.jpg",
+      "caption": "Stall table featuring independent works alongside popular fiction",
+      "category": "Independent Works",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-12",
+      "assetPath": "assets/images/gallery/fair_gallery_12.jpg",
+      "caption": "Side angle of the book fair counter and stacked shelves behind",
+      "category": "Stall Setup",
+      "aspectRatio": 1.33
+    },
+    {
+      "id": "gallery-13",
+      "assetPath": "assets/images/gallery/fair_gallery_13.jpg",
+      "caption": "Contemporary romance, mystery & thriller paperbacks at the stall",
+      "category": "Fiction Picks",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-14",
+      "assetPath": "assets/images/gallery/fair_gallery_14.jpg",
+      "caption": "Bengali and English paperback titles arranged upright for readers",
+      "category": "Bengali & Fiction",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-15",
+      "assetPath": "assets/images/gallery/fair_gallery_15.jpg",
+      "caption": "Readers stopping by Paper Pen Publishing House Stall No. 51",
+      "category": "Stall No. 51",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-16",
+      "assetPath": "assets/images/gallery/fair_gallery_16.jpg",
+      "caption": "Compact fair corner stacked floor-to-top with accessible paperbacks",
+      "category": "Stall Setup",
+      "aspectRatio": 0.75
+    },
+    {
+      "id": "gallery-17",
+      "assetPath": "assets/images/gallery/fair_gallery_17.jpg",
+      "caption": "Paper Pen Publishing House-1 stall with up to 50% off book fair banner",
+      "category": "Book Fair Offers",
+      "aspectRatio": 0.75
+    }
+  ]
+}

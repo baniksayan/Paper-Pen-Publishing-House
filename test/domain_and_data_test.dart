@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paper_pen_publishing_house/data/repositories/catalog_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/community_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/events_repository.dart';
+import 'package:paper_pen_publishing_house/data/repositories/gallery_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/site_config_repository.dart';
 import 'package:paper_pen_publishing_house/data/services/asset_json_service.dart';
 import 'package:paper_pen_publishing_house/domain/models/book.dart';
@@ -147,21 +148,46 @@ void main() {
       expect(community.faqs, hasLength(10));
     });
 
-    test('site_config.json preserves verified brand details and unconfirmed socials', () async {
+    test('site_config.json preserves verified brand, founder story & official Instagram', () async {
       final repo = SiteConfigRepository(jsonService: jsonService);
       final cfg = await repo.getConfig();
 
       expect(cfg.brandName, 'Paper Pen Publishing House');
       expect(cfg.founder, 'Sayan Banik');
+      expect(cfg.founderRole, 'Software Engineer & Author');
+      expect(
+        cfg.founderInstagramUrl,
+        'https://www.instagram.com/sayanbanikauthor/',
+      );
       expect(cfg.coFounder, 'Rahul Kumar Routh');
       expect(cfg.establishedYear, 2022);
       expect(cfg.phoneDisplay, '+91 8768412832');
       expect(cfg.email, 'sayanbanikcob@gmail.com');
       expect(cfg.hasPermanentPhysicalStore, isFalse);
       expect(cfg.onlineCheckoutEnabled, isFalse);
-      expect(cfg.hasConfirmedInstagram, isFalse);
+      expect(cfg.hasConfirmedInstagram, isTrue);
+      expect(
+        cfg.instagramUrl,
+        'https://www.instagram.com/paper_pen_publishing_house/',
+      );
+      expect(cfg.hasConfirmedFounderInstagram, isTrue);
       expect(cfg.hasConfirmedFacebook, isFalse);
       expect(cfg.publishingStartingPriceInr, 499);
+    });
+
+    test('gallery.json loads all 17 book fair gallery photographs', () async {
+      final repo = GalleryRepository(jsonService: jsonService);
+      final gallery = await repo.getGallery();
+
+      expect(gallery.photos, hasLength(17));
+      expect(
+        gallery.photos.first.assetPath,
+        'assets/images/gallery/fair_gallery_01.jpg',
+      );
+      expect(
+        gallery.photos.last.assetPath,
+        'assets/images/gallery/fair_gallery_17.jpg',
+      );
     });
   });
 }

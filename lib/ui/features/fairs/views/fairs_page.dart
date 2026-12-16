@@ -1,26 +1,32 @@
 import 'package:flutter/material.dart';
 
 import 'package:paper_pen_publishing_house/data/repositories/events_repository.dart';
+import 'package:paper_pen_publishing_house/data/repositories/gallery_repository.dart';
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
+import 'package:paper_pen_publishing_house/domain/models/gallery_photo.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/views/sections/book_fair_experience_section.dart';
 
-/// Dedicated `/fairs` page highlighting North Bengal book fair stalls & upcoming dates.
+/// Dedicated `/fairs` page highlighting North Bengal book fair stalls,
+/// the complete 17-photo gallery & upcoming dates.
 class FairsPage extends StatefulWidget {
   /// Creates a [FairsPage].
   const FairsPage({
     super.key,
     required this.bookFairRepository,
+    required this.galleryRepository,
     required this.enquiryBag,
     required this.siteConfig,
     required this.launcher,
   });
 
   final BookFairRepository bookFairRepository;
+  final GalleryRepository galleryRepository;
   final EnquiryBagController enquiryBag;
   final SiteConfig siteConfig;
   final ExternalLauncherService launcher;
@@ -31,17 +37,31 @@ class FairsPage extends StatefulWidget {
 
 class _FairsPageState extends State<FairsPage> {
   BookFairScheduleSnapshot? _snapshot;
+  List<GalleryPhoto> _photos = const [];
 
   @override
   void initState() {
     super.initState();
-    _load();
+    final cachedSchedule = widget.bookFairRepository.cachedSchedule;
+    final cachedGallery = widget.galleryRepository.cachedGallery;
+    if (cachedSchedule != null && cachedGallery != null) {
+      _snapshot = cachedSchedule;
+      _photos = cachedGallery.photos;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
-    final data = await widget.bookFairRepository.getSchedule();
+    final results = await Future.wait([
+      widget.bookFairRepository.getSchedule(),
+      widget.galleryRepository.getGallery(),
+    ]);
     if (!mounted) return;
-    setState(() => _snapshot = data);
+    setState(() {
+      _snapshot = results[0] as BookFairScheduleSnapshot;
+      _photos = (results[1] as GallerySnapshot).photos;
+    });
   }
 
   @override
@@ -52,26 +72,28 @@ class _FairsPageState extends State<FairsPage> {
       siteConfig: widget.siteConfig,
       enquiryBag: widget.enquiryBag,
       launcher: widget.launcher,
-      body: snapshot == null
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 120),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.deepBurgundy,
-                  semanticsLabel: 'Loading book fair schedule',
-                ),
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        switchInCurve: Curves.easeOut,
+        child: snapshot == null
+            ? const LiteraryLoadingView(
+                key: ValueKey('loading-fairs'),
+                message: 'Loading North Bengal book fair footprint & gallery...',
+                variant: LiteraryLoadingVariant.editorialPage,
+              )
+            : Column(
+                key: const ValueKey('loaded-fairs'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BookFairExperienceSection(
                   upcomingNotice: snapshot.upcomingNotice,
                   upcomingEvents: snapshot.upcomingEvents,
                   historyEvents: snapshot.historyEvents,
+                  galleryPhotos: _photos,
                   siteConfig: widget.siteConfig,
                   launcher: widget.launcher,
                   showFullPageLink: false,
+                  showAllGalleryInitially: true,
                 ),
                 SectionSurface(
                   useCreamBackground: true,
@@ -81,7 +103,8 @@ class _FairsPageState extends State<FairsPage> {
                     children: [
                       const SectionHeader(
                         eyebrow: 'Looking Ahead',
-                        title: 'Expanding Across North Bengal — One Fair at a Time.',
+                        title:
+                            'Expanding Across North Bengal — One Fair at a Time.',
                         subtitle:
                             'We operate through temporary book fair stalls today, with online book-selling facilities and an eventual permanent bookstore planned as the next milestones.',
                       ),
@@ -106,6 +129,7 @@ class _FairsPageState extends State<FairsPage> {
                 ),
               ],
             ),
+      ),
     );
   }
 }

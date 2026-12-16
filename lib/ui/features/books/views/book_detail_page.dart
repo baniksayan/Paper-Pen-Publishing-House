@@ -6,8 +6,8 @@ import 'package:paper_pen_publishing_house/data/services/external_launcher_servi
 import 'package:paper_pen_publishing_house/domain/models/book.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
-import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_detail_sheet.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 
@@ -40,7 +40,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
   @override
   void initState() {
     super.initState();
-    _loadBook();
+    final cached = widget.catalogRepository.findCachedById(widget.bookId);
+    if (cached != null) {
+      _book = cached;
+      _loading = false;
+    } else {
+      _loadBook();
+    }
   }
 
   Future<void> _loadBook() async {
@@ -63,14 +69,9 @@ class _BookDetailPageState extends State<BookDetailPage> {
         useCreamBackground: false,
         verticalPadding: 44,
         child: _loading
-            ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 80),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.deepBurgundy,
-                    semanticsLabel: 'Loading book details',
-                  ),
-                ),
+            ? const LiteraryLoadingView(
+                message: 'Loading book details...',
+                variant: LiteraryLoadingVariant.editorialPage,
               )
             : _book == null
             ? Column(

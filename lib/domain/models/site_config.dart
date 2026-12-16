@@ -1,9 +1,13 @@
-/// Top-level brand configuration and verified contact metadata.
+/// Top-level brand configuration and verified contact/founder metadata.
 class SiteConfig {
   /// Creates a [SiteConfig].
   const SiteConfig({
     required this.brandName,
     required this.founder,
+    required this.founderRole,
+    required this.founderStory,
+    this.founderInstagramUrl,
+    this.founderInstagramHandle,
     required this.coFounder,
     required this.establishedYear,
     required this.phoneDisplay,
@@ -22,6 +26,10 @@ class SiteConfig {
 
   final String brandName;
   final String founder;
+  final String founderRole;
+  final String founderStory;
+  final String? founderInstagramUrl;
+  final String? founderInstagramHandle;
   final String coFounder;
   final int establishedYear;
   final String phoneDisplay;
@@ -40,6 +48,10 @@ class SiteConfig {
   /// Whether an official Instagram URL has been confirmed.
   bool get hasConfirmedInstagram =>
       instagramUrl != null && instagramUrl!.trim().isNotEmpty;
+
+  /// Whether founder's Instagram URL is configured.
+  bool get hasConfirmedFounderInstagram =>
+      founderInstagramUrl != null && founderInstagramUrl!.trim().isNotEmpty;
 
   /// Whether an official Facebook URL has been confirmed.
   bool get hasConfirmedFacebook =>

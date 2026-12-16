@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:paper_pen_publishing_house/data/repositories/catalog_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/community_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/events_repository.dart';
+import 'package:paper_pen_publishing_house/data/repositories/gallery_repository.dart';
 import 'package:paper_pen_publishing_house/data/repositories/site_config_repository.dart';
 import 'package:paper_pen_publishing_house/data/services/asset_json_service.dart';
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
@@ -48,6 +49,7 @@ class _PaperPenAppState extends State<PaperPenApp> {
   late final BookFairRepository _bookFairRepository;
   late final CommunityRepository _communityRepository;
   late final SiteConfigRepository _siteConfigRepository;
+  late final GalleryRepository _galleryRepository;
   late final EnquiryBagController _enquiryBag;
   late final HomeViewModel _homeViewModel;
   late final GoRouter _router;
@@ -63,16 +65,26 @@ class _PaperPenAppState extends State<PaperPenApp> {
     _bookFairRepository = BookFairRepository(jsonService: _jsonService);
     _communityRepository = CommunityRepository(jsonService: _jsonService);
     _siteConfigRepository = SiteConfigRepository(jsonService: _jsonService);
+    _galleryRepository = GalleryRepository(jsonService: _jsonService);
     _enquiryBag = EnquiryBagController();
     _homeViewModel = HomeViewModel(
       catalogRepository: _catalogRepository,
       bookFairRepository: _bookFairRepository,
       communityRepository: _communityRepository,
       siteConfigRepository: _siteConfigRepository,
+      galleryRepository: _galleryRepository,
     );
 
     _loadSiteConfig();
+    _prefetchSecondaryCaches();
     _router = _buildRouter();
+  }
+
+  void _prefetchSecondaryCaches() {
+    _catalogRepository.getCatalog().catchError((_) => const BookCatalogSnapshot(catalogNotice: '', books: []));
+    _bookFairRepository.getSchedule().catchError((_) => const BookFairScheduleSnapshot(upcomingNotice: '', upcomingEvents: [], historyEvents: []));
+    _communityRepository.getCommunityData().catchError((_) => const CommunitySnapshot(testimonials: [], highlights: [], faqs: []));
+    _galleryRepository.getGallery().catchError((_) => const GallerySnapshot(title: '', subtitle: '', photos: []));
   }
 
   @override
@@ -149,6 +161,7 @@ class _PaperPenAppState extends State<PaperPenApp> {
             'Book Fair Experience | Paper Pen Publishing House',
             FairsPage(
               bookFairRepository: _bookFairRepository,
+              galleryRepository: _galleryRepository,
               enquiryBag: _enquiryBag,
               siteConfig: _siteConfig,
               launcher: _launcher,

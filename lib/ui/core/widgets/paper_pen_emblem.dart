@@ -2,104 +2,51 @@ import 'package:flutter/material.dart';
 
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 
-/// Minimal literary emblem combining an open book silhouette and a fountain-pen nib.
+/// Official Paper Pen Publishing House book emblem rendered in proper
+/// Deep Burgundy / Warm Brown (light mode) or Warm Ivory / Muted Rose (dark mode).
 class PaperPenEmblem extends StatelessWidget {
   /// Creates a [PaperPenEmblem].
   const PaperPenEmblem({
     super.key,
     this.size = 40,
+    this.lightOnDark = false,
     this.backgroundColor = AppColors.softCream,
     this.borderColor = AppColors.borderSand,
-    this.inkColor = AppColors.deepBurgundy,
   });
 
   final double size;
+  final bool lightOnDark;
   final Color backgroundColor;
   final Color borderColor;
-  final Color inkColor;
 
   @override
   Widget build(BuildContext context) {
+    final assetPath = lightOnDark
+        ? 'assets/images/brand_book_logo_light.png'
+        : 'assets/images/brand_book_logo.png';
+
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
+        padding: EdgeInsets.all(size * 0.14),
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(size * 0.24),
           border: Border.all(color: borderColor, width: 1.2),
         ),
-        child: CustomPaint(
-          painter: _PaperPenEmblemPainter(inkColor: inkColor),
+        child: Image.asset(
+          assetPath,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
         ),
       ),
     );
   }
 }
 
-class _PaperPenEmblemPainter extends CustomPainter {
-  const _PaperPenEmblemPainter({required this.inkColor});
-
-  final Color inkColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final bookStroke = Paint()
-      ..color = inkColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (w * 0.055).clamp(1.6, 3.0)
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-
-    final leftPage = Path()
-      ..moveTo(w * 0.23, h * 0.35)
-      ..quadraticBezierTo(w * 0.37, h * 0.31, w * 0.50, h * 0.39)
-      ..lineTo(w * 0.50, h * 0.76)
-      ..quadraticBezierTo(w * 0.37, h * 0.69, w * 0.23, h * 0.73)
-      ..close();
-
-    final rightPage = Path()
-      ..moveTo(w * 0.77, h * 0.35)
-      ..quadraticBezierTo(w * 0.63, h * 0.31, w * 0.50, h * 0.39)
-      ..lineTo(w * 0.50, h * 0.76)
-      ..quadraticBezierTo(w * 0.63, h * 0.69, w * 0.77, h * 0.73)
-      ..close();
-
-    canvas.drawPath(leftPage, bookStroke);
-    canvas.drawPath(rightPage, bookStroke);
-
-    final nibFill = Paint()
-      ..color = inkColor
-      ..style = PaintingStyle.fill;
-
-    final nibPath = Path()
-      ..moveTo(w * 0.50, h * 0.17)
-      ..lineTo(w * 0.575, h * 0.31)
-      ..lineTo(w * 0.50, h * 0.385)
-      ..lineTo(w * 0.425, h * 0.31)
-      ..close();
-
-    canvas.drawPath(nibPath, nibFill);
-
-    final nibCutout = Paint()
-      ..color = AppColors.softCream
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(
-      Offset(w * 0.50, h * 0.285),
-      (w * 0.02).clamp(0.8, 1.8),
-      nibCutout,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PaperPenEmblemPainter oldDelegate) =>
-      oldDelegate.inkColor != inkColor;
-}
-
-/// Full official brand lockup displaying "Paper Pen Publishing House".
+/// Full official brand lockup displaying "Paper Pen Publishing House"
+/// paired with the brand-colored standing book emblem.
 class BrandWordmark extends StatelessWidget {
   /// Creates a [BrandWordmark].
   const BrandWordmark({
@@ -135,13 +82,13 @@ class BrandWordmark extends StatelessWidget {
         children: [
           PaperPenEmblem(
             size: emblemSize,
+            lightOnDark: lightText,
             backgroundColor: lightText
                 ? AppColors.paperWhite.withValues(alpha: 0.12)
                 : AppColors.softCream,
             borderColor: lightText
                 ? AppColors.paperWhite.withValues(alpha: 0.28)
                 : AppColors.borderSand,
-            inkColor: lightText ? AppColors.paperWhite : AppColors.deepBurgundy,
           ),
           SizedBox(width: isCompact ? 9 : 12),
           Flexible(

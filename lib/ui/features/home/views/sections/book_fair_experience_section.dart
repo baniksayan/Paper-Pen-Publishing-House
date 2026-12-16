@@ -3,11 +3,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
 import 'package:paper_pen_publishing_house/domain/models/book_fair_event.dart';
+import 'package:paper_pen_publishing_house/domain/models/gallery_photo.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/book_fair_gallery.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/tilt_3d_card.dart';
 
-/// Section 05 — Physical book fair journey across North Bengal & reusable upcoming schedule.
+/// Section 05 — Physical book fair journey, photo gallery & reusable upcoming schedule.
 class BookFairExperienceSection extends StatelessWidget {
   /// Creates a [BookFairExperienceSection].
   const BookFairExperienceSection({
@@ -15,17 +18,21 @@ class BookFairExperienceSection extends StatelessWidget {
     required this.upcomingNotice,
     required this.upcomingEvents,
     required this.historyEvents,
+    required this.galleryPhotos,
     required this.siteConfig,
     required this.launcher,
     this.showFullPageLink = true,
+    this.showAllGalleryInitially = false,
   });
 
   final String upcomingNotice;
   final List<BookFairEvent> upcomingEvents;
   final List<BookFairEvent> historyEvents;
+  final List<GalleryPhoto> galleryPhotos;
   final SiteConfig siteConfig;
   final ExternalLauncherService launcher;
   final bool showFullPageLink;
+  final bool showAllGalleryInitially;
 
   @override
   Widget build(BuildContext context) {
@@ -58,22 +65,27 @@ class BookFairExperienceSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 26),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.paperWhite,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.borderSand),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: AspectRatio(
-                aspectRatio: isWide ? 21 / 9 : 16 / 9,
-                child: Image.asset(
-                  'assets/images/book_fair_stall_atmosphere.jpg',
-                  fit: BoxFit.cover,
-                  semanticLabel:
-                      'Readers browsing neatly arranged paperbacks under warm evening lights at a North Bengal book fair stall',
+          Tilt3DCard(
+            maxTiltRadians: 0.03,
+            hoverScale: 1.008,
+            borderRadius: 18,
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.paperWhite,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.borderSand),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: isWide ? 21 / 9 : 16 / 9,
+                  child: Image.asset(
+                    'assets/images/book_fair_stall_atmosphere.jpg',
+                    fit: BoxFit.cover,
+                    semanticLabel:
+                        'Readers browsing neatly arranged paperbacks under warm evening lights at a North Bengal book fair stall',
+                  ),
                 ),
               ),
             ),
@@ -111,6 +123,14 @@ class BookFairExperienceSection extends StatelessWidget {
                 ],
               ],
             ),
+          if (galleryPhotos.isNotEmpty) ...[
+            const SizedBox(height: 36),
+            BookFairGalleryGrid(
+              photos: galleryPhotos,
+              initialPreviewCount: 8,
+              showAllInitially: showAllGalleryInitially,
+            ),
+          ],
         ],
       ),
     );

@@ -1,7 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paper_pen_publishing_house/app/paper_pen_app.dart';
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
+import 'package:paper_pen_publishing_house/ui/core/theme/app_theme.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/platform_adaptive_dropdown.dart';
 
 class _RecordingLauncherService extends ExternalLauncherService {
   final List<Uri> launchedUris = [];
@@ -15,16 +19,16 @@ class _RecordingLauncherService extends ExternalLauncherService {
 
 Future<void> _pumpUntilSettled(WidgetTester tester) async {
   // Allow platform asset bundle futures to resolve across microtasks and frames.
-  for (var i = 0; i < 25; i++) {
+  for (var i = 0; i < 30; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
-    await tester.pump(const Duration(milliseconds: 30));
-    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+    await tester.pump(const Duration(milliseconds: 40));
+    if (find.byType(LiteraryLoadingView).evaluate().isEmpty) {
       break;
     }
   }
-  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -59,6 +63,22 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Let\'s Talk Books.'), findsOneWidget);
+      expect(
+        find.textContaining('Software Engineer & Author'),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        find.textContaining('@paper_pen_publishing_house'),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        find.textContaining('@sayanbanikauthor'),
+        findsAtLeastNWidgets(1),
+      );
+      expect(
+        find.text('Book Fair Stall Photo Gallery (17 Photos)'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -122,6 +142,57 @@ void main() {
         launcher.launchedUris.single.queryParameters['text'],
         contains('The Silent Patient'),
       );
+
+      // Tap book card preview to open Book Detail Modal cleanly in debug mode.
+      final detailFinder = find.text('The Silent Patient').last;
+      await tester.ensureVisible(detailFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(detailFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Open Book Page →'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close book details'));
+      await tester.pumpAndSettle();
+
+      // Open Enquiry List dialog cleanly in debug mode.
+      await tester.tap(find.text('Enquiry List (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your Book Enquiry List'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close enquiry list'));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Clicking any Book Fair Gallery photo opens lightbox without assertion errors',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const PaperPenApp(
+          key: ValueKey('fairs-gallery'),
+          initialLocation: '/fairs',
+        ),
+      );
+      await _pumpUntilSettled(tester);
+
+      final firstPhotoTile = find.bySemanticsLabel(
+        RegExp(r'^Open book fair photo 1 of 17:'),
+      );
+      await tester.ensureVisible(firstPhotoTile);
+      await tester.pumpAndSettle();
+      await tester.tap(firstPhotoTile);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('1 / 17'), findsOneWidget);
+      await tester.tap(find.byTooltip('Next photo'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 / 17'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close gallery viewer'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -240,6 +311,122 @@ void main() {
       );
       await _pumpUntilSettled(tester);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'PlatformAdaptiveDropdown adapts across iOS, macOS, Android, and Windows',
+    (tester) async {
+      String selected = 'a';
+      const opts = [
+        AdaptiveDropdownOption(value: 'a', label: 'Featured'),
+        AdaptiveDropdownOption(value: 'b', label: 'Title (A–Z)'),
+      ];
+
+      // 1. iOS / iPadOS -> CupertinoActionSheet
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('platform-ios'),
+          theme: AppTheme.lightTheme.copyWith(platform: TargetPlatform.iOS),
+          home: Scaffold(
+            body: PlatformAdaptiveDropdown<String>(
+              label: 'Sort by',
+              value: selected,
+              options: opts,
+              onChanged: (v) => selected = v,
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(CupertinoIcons.chevron_up_chevron_down), findsOneWidget);
+      await tester.tap(find.text('Featured'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoActionSheet), findsOneWidget);
+      await tester.tap(find.text('Title (A–Z)'));
+      await tester.pumpAndSettle();
+      expect(selected, 'b');
+
+      // 2. macOS -> NSPopUpButton-style PopupMenuButton
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('platform-macos'),
+          theme: AppTheme.lightTheme.copyWith(platform: TargetPlatform.macOS),
+          home: Scaffold(
+            body: PlatformAdaptiveDropdown<String>(
+              label: 'Sort by',
+              value: selected,
+              options: opts,
+              onChanged: (v) => selected = v,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.chevron_up_chevron_down), findsOneWidget);
+
+      // 3. Android -> Material DropdownButtonFormField
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('platform-android'),
+          theme: AppTheme.lightTheme.copyWith(platform: TargetPlatform.android),
+          home: Scaffold(
+            body: PlatformAdaptiveDropdown<String>(
+              label: 'Sort by',
+              value: selected,
+              options: opts,
+              onChanged: (v) => selected = v,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+
+      // 4. Windows -> Windows-styled PopupMenuButton with keyboard_arrow_down
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('platform-windows'),
+          theme: AppTheme.lightTheme.copyWith(platform: TargetPlatform.windows),
+          home: Scaffold(
+            body: PlatformAdaptiveDropdown<String>(
+              label: 'Sort by',
+              value: selected,
+              options: opts,
+              onChanged: (v) => selected = v,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Editorial LiteraryLoadingView replaces bare spinner and tab switching renders instantly from cache',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // Cold frame shows branded LiteraryLoadingView skeleton, never a bare dot CircularProgressIndicator.
+      await tester.pumpWidget(
+        const PaperPenApp(key: ValueKey('loading-check'), initialLocation: '/books'),
+      );
+      expect(find.byType(LiteraryLoadingView), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('Arranging curated shelves'), findsOneWidget);
+
+      await _pumpUntilSettled(tester);
+      expect(find.text('Showing 35 curated titles'), findsOneWidget);
+
+      // Switching tabs after initial load must render immediately from cache without flashing LiteraryLoadingView.
+      await tester.tap(find.text('Book Fairs').first);
+      await tester.pump();
+      expect(find.byType(LiteraryLoadingView), findsNothing);
+      expect(find.text('Cooch Behar Book Fair'), findsOneWidget);
     },
   );
 }

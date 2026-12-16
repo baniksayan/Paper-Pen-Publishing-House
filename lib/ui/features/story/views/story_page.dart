@@ -34,7 +34,11 @@ class StoryPage extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OurStorySection(siteConfig: siteConfig, showFullPageLink: false),
+          OurStorySection(
+            siteConfig: siteConfig,
+            launcher: launcher,
+            showFullPageLink: false,
+          ),
           SectionSurface(
             useCreamBackground: false,
             verticalPadding: 52,
@@ -57,8 +61,12 @@ class StoryPage extends StatelessWidget {
                       value: siteConfig.brandName,
                     ),
                     _IdentityFactCard(
-                      label: 'Founder & Co-Founder',
-                      value: '${siteConfig.founder} & ${siteConfig.coFounder}',
+                      label: 'Founder & Author',
+                      value: '${siteConfig.founder} (${siteConfig.founderRole})',
+                    ),
+                    _IdentityFactCard(
+                      label: 'Co-Founder',
+                      value: siteConfig.coFounder,
                     ),
                     _IdentityFactCard(
                       label: 'Book Fair Journey',

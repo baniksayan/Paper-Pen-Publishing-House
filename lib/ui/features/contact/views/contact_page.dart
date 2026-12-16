@@ -5,7 +5,7 @@ import 'package:paper_pen_publishing_house/data/services/external_launcher_servi
 import 'package:paper_pen_publishing_house/domain/models/community_models.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
-import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/literary_loading_view.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/views/sections/contact_section.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/views/sections/faq_section.dart';
@@ -37,7 +37,13 @@ class _ContactPageState extends State<ContactPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    final cached = widget.communityRepository.cachedCommunityData;
+    if (cached != null) {
+      _faqs = cached.faqs;
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -65,14 +71,9 @@ class _ContactPageState extends State<ContactPage> {
             useCreamBackground: true,
           ),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 64),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.deepBurgundy,
-                  semanticsLabel: 'Loading frequently asked questions',
-                ),
-              ),
+            const LiteraryLoadingView(
+              message: 'Loading frequently asked questions...',
+              variant: LiteraryLoadingVariant.editorialPage,
             )
           else
             FaqSection(faqs: _faqs, useCreamBackground: false),

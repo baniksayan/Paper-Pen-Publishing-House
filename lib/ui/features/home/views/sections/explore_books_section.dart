@@ -8,6 +8,7 @@ import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_detail_sheet.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_grid.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/platform_adaptive_dropdown.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
 import 'package:paper_pen_publishing_house/ui/features/home/view_models/home_view_model.dart';
 
@@ -222,24 +223,18 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
       ),
     );
 
-    final sortDropdown = DropdownButtonFormField<BookSortOption>(
-      initialValue: vm.sortOption,
-      isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Sort by',
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      ),
-      items: BookSortOption.values
+    final sortDropdown = PlatformAdaptiveDropdown<BookSortOption>(
+      label: 'Sort by',
+      value: vm.sortOption,
+      options: BookSortOption.values
           .map(
-            (opt) => DropdownMenuItem<BookSortOption>(
+            (opt) => AdaptiveDropdownOption<BookSortOption>(
               value: opt,
-              child: Text(opt.label),
+              label: opt.label,
             ),
           )
           .toList(),
-      onChanged: (value) {
-        if (value != null) vm.setSortOption(value);
-      },
+      onChanged: vm.setSortOption,
     );
 
     if (isWide) {
