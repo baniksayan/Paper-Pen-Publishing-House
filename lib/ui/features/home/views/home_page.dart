@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+
+import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
+import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
+import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/view_models/home_view_model.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/affordable_reading_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/author_publishing_secondary_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/book_collections_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/book_fair_experience_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/contact_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/explore_books_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/faq_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/hero_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/our_story_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/reader_community_section.dart';
+import 'package:paper_pen_publishing_house/ui/features/home/views/sections/reader_rewards_section.dart';
+
+/// Complete 11-section Paper Pen Publishing House editorial storefront homepage.
+class HomePage extends StatefulWidget {
+  /// Creates a [HomePage].
+  const HomePage({
+    super.key,
+    required this.viewModel,
+    required this.enquiryBag,
+    required this.launcher,
+  });
+
+  final HomeViewModel viewModel;
+  final EnquiryBagController enquiryBag;
+  final ExternalLauncherService launcher;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final GlobalKey _exploreBooksKey = GlobalKey();
+  final GlobalKey _bookFairsKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.load();
+  }
+
+  void _scrollToKey(GlobalKey key) {
+    final targetContext = key.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+      alignment: 0.02,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, _) {
+        final vm = widget.viewModel;
+        return SiteShell(
+          currentPath: '/',
+          siteConfig: vm.siteConfig,
+          enquiryBag: widget.enquiryBag,
+          launcher: widget.launcher,
+          body: vm.isLoading
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 120),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.deepBurgundy,
+                    ),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HeroSection(
+                      siteConfig: vm.siteConfig,
+                      onExploreBooks: () => _scrollToKey(_exploreBooksKey),
+                      onDiscoverFairs: () => _scrollToKey(_bookFairsKey),
+                    ),
+                    OurStorySection(siteConfig: vm.siteConfig),
+                    KeyedSubtree(
+                      key: _exploreBooksKey,
+                      child: ExploreBooksSection(
+                        viewModel: vm,
+                        enquiryBag: widget.enquiryBag,
+                        siteConfig: vm.siteConfig,
+                        launcher: widget.launcher,
+                      ),
+                    ),
+                    AffordableReadingSection(
+                      siteConfig: vm.siteConfig,
+                      launcher: widget.launcher,
+                    ),
+                    KeyedSubtree(
+                      key: _bookFairsKey,
+                      child: BookFairExperienceSection(
+                        upcomingNotice: vm.upcomingEventsNotice,
+                        upcomingEvents: vm.upcomingEvents,
+                        historyEvents: vm.historyEvents,
+                        siteConfig: vm.siteConfig,
+                        launcher: widget.launcher,
+                      ),
+                    ),
+                    const ReaderRewardsSection(),
+                    BookCollectionsSection(
+                      viewModel: vm,
+                      enquiryBag: widget.enquiryBag,
+                      siteConfig: vm.siteConfig,
+                      launcher: widget.launcher,
+                    ),
+                    ReaderCommunitySection(
+                      testimonials: vm.testimonials,
+                      highlights: vm.communityHighlights,
+                      siteConfig: vm.siteConfig,
+                      launcher: widget.launcher,
+                    ),
+                    FaqSection(faqs: vm.faqs, useCreamBackground: false),
+                    ContactSection(
+                      siteConfig: vm.siteConfig,
+                      launcher: widget.launcher,
+                      useCreamBackground: true,
+                    ),
+                    AuthorPublishingSecondarySection(
+                      siteConfig: vm.siteConfig,
+                    ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}

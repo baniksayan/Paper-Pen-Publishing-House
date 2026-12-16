@@ -1,0 +1,20 @@
+{
+  "brandName": "Paper Pen Publishing House",
+  "founder": "Sayan Banik",
+  "coFounder": "Rahul Kumar Routh",
+  "establishedYear": 2022,
+  "phoneDisplay": "+91 8768412832",
+  "whatsappDigits": "918768412832",
+  "email": "sayanbanikcob@gmail.com",
+  "operatingRegion": "North Bengal, West Bengal, India",
+  "primaryFairs": ["Cooch Behar", "Dinhata", "Alipurduar"],
+  "hasPermanentPhysicalStore": false,
+  "onlineCheckoutEnabled": false,
+  "socialLinks": {
+    "instagramUrl": null,
+    "instagramHandle": null,
+    "facebookUrl": null,
+    "facebookPageName": null
+  },
+  "publishingStartingPriceInr": 499
+}
