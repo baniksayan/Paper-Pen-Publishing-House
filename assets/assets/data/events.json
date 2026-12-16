@@ -1,0 +1,48 @@
+{
+  "upcomingNotice": "Upcoming book fair dates, venues, and stall numbers are published here only once officially confirmed. Message us on WhatsApp to stay updated on our next North Bengal stall.",
+  "upcomingEvents": [],
+  "bookFairHistory": [
+    {
+      "id": "cooch-behar-book-fair",
+      "name": "Cooch Behar Book Fair",
+      "city": "Cooch Behar",
+      "region": "North Bengal, West Bengal",
+      "sinceLabel": "Since 2022",
+      "status": "past_milestone",
+      "summary": "Where Paper Pen Publishing House began its journey in 2022 — meeting Cooch Behar readers year after year with accessible pricing across fiction, non-fiction, and Bengali editions.",
+      "highlights": [
+        "Our founding book fair presence since 2022",
+        "Strong community support from students and everyday readers",
+        "Reader-friendly fair discounts and literary bookmarks during fair offers"
+      ]
+    },
+    {
+      "id": "dinhata-book-fair",
+      "name": "Dinhata Book Fair",
+      "city": "Dinhata",
+      "region": "North Bengal, West Bengal",
+      "sinceLabel": "Book Fair Footprint",
+      "status": "past_milestone",
+      "summary": "Bringing curated shelves of contemporary novels, self-help essentials, and Bengali literary titles directly to readers in Dinhata without the steep city retail markups.",
+      "highlights": [
+        "Warm local reception from Dinhata book lovers",
+        "Direct stall recommendations tailored to reader interests",
+        "Supporting independent authors alongside popular fiction & non-fiction"
+      ]
+    },
+    {
+      "id": "alipurduar-book-fair",
+      "name": "Alipurduar Book Fair",
+      "city": "Alipurduar",
+      "region": "North Bengal, West Bengal",
+      "sinceLabel": "North Bengal Expansion",
+      "status": "past_milestone",
+      "summary": "Expanding our physical book fair presence into Alipurduar in direct response to reader demand across North Bengal for honest, affordable book access.",
+      "highlights": [
+        "Growing reader community across North Bengal towns",
+        "Transparent MRP vs. stall pricing on available editions",
+        "Welcoming space for browsing, conversations, and discovery"
+      ]
+    }
+  ]
+}
