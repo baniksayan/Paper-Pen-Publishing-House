@@ -48,10 +48,12 @@ class PublishingPage extends StatelessWidget {
           SectionSurface(
             useCreamBackground: false,
             verticalPadding: 48,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Card(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
@@ -133,7 +135,8 @@ class PublishingPage extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

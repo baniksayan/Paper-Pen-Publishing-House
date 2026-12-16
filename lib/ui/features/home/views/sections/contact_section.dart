@@ -374,10 +374,15 @@ class _ContactInfoCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      value,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.charcoal,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.charcoal,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),

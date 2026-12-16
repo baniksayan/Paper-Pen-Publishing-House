@@ -31,8 +31,10 @@ class PrivacyPolicyPage extends StatelessWidget {
       body: SectionSurface(
         useCreamBackground: false,
         verticalPadding: 48,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -69,6 +71,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -99,8 +102,10 @@ class TermsConditionsPage extends StatelessWidget {
       body: SectionSurface(
         useCreamBackground: false,
         verticalPadding: 48,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -136,6 +141,7 @@ class TermsConditionsPage extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

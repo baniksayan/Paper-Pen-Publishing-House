@@ -66,6 +66,7 @@ class BrandWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final width = MediaQuery.sizeOf(context).width;
+    final isUltraCompact = width < 420;
     final isCompact = width < 480;
     final primaryText = lightText ? AppColors.paperWhite : AppColors.charcoal;
     final secondaryText = lightText
@@ -90,7 +91,7 @@ class BrandWordmark extends StatelessWidget {
                 ? AppColors.paperWhite.withValues(alpha: 0.28)
                 : AppColors.borderSand,
           ),
-          SizedBox(width: isCompact ? 9 : 12),
+          SizedBox(width: isUltraCompact ? 7 : isCompact ? 9 : 12),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,6 +104,8 @@ class BrandWordmark extends StatelessWidget {
                   style: textTheme.titleLarge?.copyWith(
                     fontSize: allowMultiLine
                         ? 16
+                        : isUltraCompact
+                        ? 13.0
                         : isCompact
                         ? 13.8
                         : 18,

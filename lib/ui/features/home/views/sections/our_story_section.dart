@@ -27,30 +27,52 @@ class OurStorySection extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= AppBreakpoints.desktop;
 
-    final imageCard = Tilt3DCard(
-      maxTiltRadians: 0.04,
-      hoverScale: 1.01,
-      borderRadius: 16,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: AppColors.paperWhite,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderSand),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Image.asset(
-              'assets/images/literary_reading_corner.jpg',
-              fit: BoxFit.cover,
-              semanticLabel:
-                  'Warm sunlit wooden bookshelf filled with classic books beside a cozy reading chair',
+    final imageCard = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Tilt3DCard(
+          maxTiltRadians: 0.04,
+          hoverScale: 1.01,
+          borderRadius: 16,
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.paperWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.borderSand),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Image.asset(
+                  'assets/images/literary_reading_corner.jpg',
+                  fit: BoxFit.cover,
+                  semanticLabel:
+                      'Warm sunlit wooden bookshelf filled with classic books beside a cozy reading chair',
+                ),
+              ),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.paperWhite,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.borderSand),
+          ),
+          child: Text(
+            '"For the love of stories, knowledge and every reader — bringing books closer to the people who love them across North Bengal."',
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.warmBrown,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      ],
     );
 
     final narrative = Column(
@@ -149,23 +171,47 @@ class OurStorySection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        const Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            _MilestoneBadge(
-              label: '2022',
-              caption: 'Started at Cooch Behar Book Fair',
-            ),
-            _MilestoneBadge(
-              label: '3 Towns',
-              caption: 'Cooch Behar, Dinhata & Alipurduar',
-            ),
-            _MilestoneBadge(
-              label: 'Reader-First',
-              caption: 'Accessible prices over retail markups',
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const badges = [
+              _MilestoneBadge(
+                label: '2022',
+                caption: 'Started at Cooch Behar Book Fair',
+              ),
+              _MilestoneBadge(
+                label: '3 Towns',
+                caption: 'Cooch Behar, Dinhata & Alipurduar',
+              ),
+              _MilestoneBadge(
+                label: 'Reader-First',
+                caption: 'Accessible prices over retail markups',
+              ),
+            ];
+            if (constraints.maxWidth >= 500) {
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: badges[0]),
+                    const SizedBox(width: 10),
+                    Expanded(child: badges[1]),
+                    const SizedBox(width: 10),
+                    Expanded(child: badges[2]),
+                  ],
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                badges[0],
+                const SizedBox(height: 10),
+                badges[1],
+                const SizedBox(height: 10),
+                badges[2],
+              ],
+            );
+          },
         ),
         if (showFullPageLink) ...[
           const SizedBox(height: 18),
@@ -185,7 +231,7 @@ class OurStorySection extends StatelessWidget {
       useCreamBackground: true,
       child: isWide
           ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(flex: 10, child: imageCard),
                 const SizedBox(width: 48),

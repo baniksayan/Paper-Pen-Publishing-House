@@ -429,4 +429,34 @@ void main() {
       expect(find.text('Cooch Behar Book Fair'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Ultra-narrow 360x780 mobile viewport renders header, gallery, and contact without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const PaperPenApp(key: ValueKey('mobile-360'), initialLocation: '/'),
+      );
+      await _pumpUntilSettled(tester);
+      expect(find.text('Paper Pen Publishing House'), findsAtLeastNWidgets(1));
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        const PaperPenApp(
+          key: ValueKey('contact-360'),
+          initialLocation: '/contact',
+        ),
+      );
+      await _pumpUntilSettled(tester);
+      expect(
+        find.text('@paper_pen_publishing_house'),
+        findsAtLeastNWidgets(1),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

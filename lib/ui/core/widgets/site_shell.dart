@@ -113,6 +113,7 @@ class _StickyHeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    final isUltraCompact = width < 420;
     final isCompact = width < AppBreakpoints.tablet;
 
     return Material(
@@ -141,7 +142,11 @@ class _StickyHeaderBar extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: BrandWordmark(
                             showSubtitle: false,
-                            emblemSize: isCompact ? 32 : 38,
+                            emblemSize: isUltraCompact
+                                ? 28
+                                : isCompact
+                                ? 32
+                                : 38,
                           ),
                         ),
                       ),
@@ -182,7 +187,9 @@ class _StickyHeaderBar extends StatelessWidget {
                 listenable: enquiryBag,
                 builder: (context, _) {
                   final count = enquiryBag.totalCount;
-                  final buttonLabel = isCompact
+                  final buttonLabel = isUltraCompact
+                      ? (count > 0 ? '$count' : '')
+                      : isCompact
                       ? (count > 0 ? '$count' : 'List')
                       : (count > 0 ? 'Enquiry List ($count)' : 'Enquiry List');
                   return Semantics(
@@ -194,14 +201,18 @@ class _StickyHeaderBar extends StatelessWidget {
                     excludeSemantics: true,
                     child: Tooltip(
                       message: 'Open Book Enquiry List',
-                      child: OutlinedButton.icon(
+                      child: OutlinedButton(
                         onPressed: onOpenBag,
                         style: OutlinedButton.styleFrom(
                           padding: EdgeInsets.symmetric(
-                            horizontal: isCompact ? 12 : 14,
+                            horizontal: isUltraCompact
+                                ? 10
+                                : isCompact
+                                ? 12
+                                : 14,
                             vertical: 10,
                           ),
-                          minimumSize: const Size(48, 44),
+                          minimumSize: const Size(44, 44),
                           side: BorderSide(
                             color: count > 0
                                 ? AppColors.deepBurgundy
@@ -211,10 +222,18 @@ class _StickyHeaderBar extends StatelessWidget {
                               ? AppColors.mutedRoseSoft
                               : AppColors.warmIvory,
                         ),
-                        icon: const Icon(Icons.menu_book_rounded, size: 16),
-                        label: Text(
-                          buttonLabel,
-                          style: const TextStyle(fontSize: 13),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.menu_book_rounded, size: 16),
+                            if (buttonLabel.isNotEmpty) ...[
+                              const SizedBox(width: 6),
+                              Text(
+                                buttonLabel,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -850,7 +869,6 @@ class SiteFooter extends StatelessWidget {
                         minWidth: 44,
                       ),
                       child: Container(
-                        alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 11,
                           vertical: 10,
@@ -862,11 +880,15 @@ class SiteFooter extends StatelessWidget {
                             color: AppColors.paperWhite.withValues(alpha: 0.45),
                           ),
                         ),
-                        child: Text(
-                          genre.label,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.softCream,
-                            fontSize: 12.5,
+                        child: Center(
+                          widthFactor: 1.0,
+                          heightFactor: 1.0,
+                          child: Text(
+                            genre.label,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.softCream,
+                              fontSize: 12.5,
+                            ),
                           ),
                         ),
                       ),

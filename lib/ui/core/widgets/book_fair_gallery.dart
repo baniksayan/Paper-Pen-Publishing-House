@@ -45,49 +45,71 @@ class _BookFairGalleryGridState extends State<BookFairGalleryGrid> {
         ? widget.photos
         : widget.photos.take(widget.initialPreviewCount).toList(growable: false);
 
+    final headerInfo = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          headingLevel: 3,
+          child: Text(
+            'Book Fair Stall Photo Gallery (${widget.photos.length} Photos)',
+            style: textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Real moments from our stalls, book shelves, and display tables — tap any photo to inspect full screen.',
+          style: textTheme.bodySmall,
+        ),
+      ],
+    );
+
+    final toggleButton = widget.photos.length > widget.initialPreviewCount
+        ? OutlinedButton.icon(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            icon: Icon(
+              _expanded
+                  ? Icons.unfold_less_rounded
+                  : Icons.collections_outlined,
+              size: 18,
+            ),
+            label: Text(
+              _expanded
+                  ? 'Show Fewer Photos'
+                  : 'View All ${widget.photos.length} Photos',
+            ),
+          )
+        : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 10,
-          spacing: 16,
-          children: [
-            Column(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= AppBreakpoints.tablet;
+            if (isWide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: headerInfo),
+                  if (toggleButton != null) ...[
+                    const SizedBox(width: 16),
+                    toggleButton,
+                  ],
+                ],
+              );
+            }
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  headingLevel: 3,
-                  child: Text(
-                    'Book Fair Stall Photo Gallery (${widget.photos.length} Photos)',
-                    style: textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Real moments from our stalls, book shelves, and display tables — tap any photo to inspect full screen.',
-                  style: textTheme.bodySmall,
-                ),
+                headerInfo,
+                if (toggleButton != null) ...[
+                  const SizedBox(height: 12),
+                  toggleButton,
+                ],
               ],
-            ),
-            if (widget.photos.length > widget.initialPreviewCount)
-              OutlinedButton.icon(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                icon: Icon(
-                  _expanded
-                      ? Icons.unfold_less_rounded
-                      : Icons.collections_outlined,
-                  size: 18,
-                ),
-                label: Text(
-                  _expanded
-                      ? 'Show Fewer Photos'
-                      : 'View All ${widget.photos.length} Photos',
-                ),
-              ),
-          ],
+            );
+          },
         ),
         const SizedBox(height: 16),
         LayoutBuilder(
@@ -198,7 +220,7 @@ class _GalleryPhotoTile extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   child: Text(
                     photo.caption,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.charcoal,

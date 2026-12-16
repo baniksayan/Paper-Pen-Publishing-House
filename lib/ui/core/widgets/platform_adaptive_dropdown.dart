@@ -139,7 +139,7 @@ class PlatformAdaptiveDropdown<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           side: const BorderSide(color: AppColors.borderInteractive),
         ),
-        position: PopupMenuPosition.over,
+        position: PopupMenuPosition.under,
         onSelected: (selected) {
           if (selected != value) onChanged(selected);
         },

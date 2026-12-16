@@ -37,7 +37,9 @@ class HeroSection extends StatelessWidget {
             border: Border.all(color: AppColors.borderSand),
           ),
           child: Text(
-            '${siteConfig.brandName}  •  North Bengal  •  Est. ${siteConfig.establishedYear}',
+            width < 420
+                ? '${siteConfig.brandName}  •  Est. ${siteConfig.establishedYear}'
+                : '${siteConfig.brandName}  •  North Bengal  •  Est. ${siteConfig.establishedYear}',
             style: textTheme.labelMedium?.copyWith(
               color: AppColors.deepBurgundy,
               fontSize: 12,

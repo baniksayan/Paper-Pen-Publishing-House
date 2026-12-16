@@ -28,6 +28,8 @@ class ResponsiveContainer extends StatelessWidget {
         ? 40.0
         : width >= AppBreakpoints.tablet
         ? 28.0
+        : width < 400
+        ? 14.0
         : 18.0;
 
     return Center(
