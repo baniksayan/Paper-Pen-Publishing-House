@@ -8,17 +8,32 @@ abstract final class AppTheme {
   static const String bodyFontFamily = 'PlusJakartaSans';
 
   /// Light warm editorial bookstore theme.
-  static ThemeData get lightTheme {
-    const colorScheme = ColorScheme.light(
+  static ThemeData get lightTheme => _buildTheme(highContrast: false);
+
+  /// High-contrast light theme for users requesting increased contrast.
+  static ThemeData get highContrastLightTheme => _buildTheme(highContrast: true);
+
+  static ThemeData _buildTheme({required bool highContrast}) {
+    final borderColor =
+        highContrast ? AppColors.charcoal : AppColors.borderInteractive;
+    final hairlineColor =
+        highContrast ? AppColors.charcoalMuted : AppColors.borderSand;
+
+    final colorScheme = ColorScheme.light(
       primary: AppColors.deepBurgundy,
       onPrimary: AppColors.paperWhite,
       secondary: AppColors.warmBrown,
       onSecondary: AppColors.paperWhite,
+      secondaryContainer: AppColors.mutedSageSoft,
+      onSecondaryContainer: AppColors.charcoal,
       tertiary: AppColors.mutedSage,
+      onTertiary: AppColors.paperWhite,
       surface: AppColors.paperWhite,
       onSurface: AppColors.charcoal,
+      onSurfaceVariant: AppColors.charcoalMuted,
       surfaceContainerHighest: AppColors.softCream,
-      outline: AppColors.borderSand,
+      outline: borderColor,
+      outlineVariant: hairlineColor,
     );
 
     const textTheme = TextTheme(
@@ -106,12 +121,13 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.warmIvory,
       fontFamily: bodyFontFamily,
       textTheme: textTheme,
-      dividerTheme: const DividerThemeData(
-        color: AppColors.borderSand,
+      dividerTheme: DividerThemeData(
+        color: hairlineColor,
         thickness: 1,
         space: 1,
       ),
@@ -121,14 +137,35 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.borderSand),
+          side: BorderSide(color: hairlineColor),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.softCream,
+        selectedColor: AppColors.deepBurgundy,
+        secondarySelectedColor: AppColors.mutedSageSoft,
+        checkmarkColor: AppColors.charcoal,
+        side: BorderSide(color: hairlineColor),
+        labelStyle: const TextStyle(
+          fontFamily: bodyFontFamily,
+          color: AppColors.charcoal,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: bodyFontFamily,
+          color: AppColors.charcoal,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.deepBurgundy,
           foregroundColor: AppColors.paperWhite,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          minimumSize: const Size(48, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -142,8 +179,12 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.deepBurgundy,
-          side: const BorderSide(color: AppColors.deepBurgundy, width: 1.25),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          side: BorderSide(
+            color: highContrast ? AppColors.deepBurgundy : borderColor,
+            width: 1.25,
+          ),
+          minimumSize: const Size(48, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -152,6 +193,23 @@ abstract final class AppTheme {
             fontSize: 14.5,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.deepBurgundy,
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          textStyle: const TextStyle(
+            fontFamily: bodyFontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -163,17 +221,17 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.borderSand),
+          borderSide: BorderSide(color: borderColor),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.borderSand),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(
             color: AppColors.deepBurgundy,
-            width: 1.5,
+            width: 1.75,
           ),
         ),
         hintStyle: const TextStyle(

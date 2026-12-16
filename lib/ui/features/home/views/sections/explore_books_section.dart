@@ -127,7 +127,20 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
               _buildSearchAndSortBar(vm),
               const SizedBox(height: 14),
               _buildLanguageAndGenreFilters(vm),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(
+                  hasActiveFilter
+                      ? 'Showing ${filtered.length} matching ${filtered.length == 1 ? 'title' : 'titles'}'
+                      : 'Previewing ${visibleBooks.length} of ${filtered.length} curated titles',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.warmBrown,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
               if (visibleBooks.isEmpty)
                 _buildEmptyResults(vm, textTheme)
               else ...[
@@ -194,7 +207,7 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
       controller: _searchController,
       onChanged: vm.setSearchQuery,
       decoration: InputDecoration(
-        hintText: 'Search by title, author, genre, or language...',
+        hintText: 'Search title, author, or genre...',
         prefixIcon: const Icon(Icons.search_rounded, size: 20),
         suffixIcon: vm.searchQuery.isNotEmpty
             ? IconButton(
@@ -211,6 +224,7 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
 
     final sortDropdown = DropdownButtonFormField<BookSortOption>(
       initialValue: vm.sortOption,
+      isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Sort by',
         contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -261,10 +275,11 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
                 selected: vm.selectedLanguage == lang,
                 onSelected: (_) => vm.selectLanguage(lang),
                 selectedColor: AppColors.mutedSageSoft,
+                checkmarkColor: AppColors.mutedSage,
                 labelStyle: TextStyle(
                   color: vm.selectedLanguage == lang
-                      ? AppColors.mutedSage
-                      : AppColors.charcoal,
+                      ? AppColors.charcoal
+                      : AppColors.charcoalMuted,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -281,6 +296,7 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
               selected: vm.selectedGenre == null,
               onSelected: (_) => vm.selectGenre(null),
               selectedColor: AppColors.deepBurgundy,
+              checkmarkColor: AppColors.paperWhite,
               labelStyle: TextStyle(
                 color: vm.selectedGenre == null
                     ? AppColors.paperWhite
@@ -297,6 +313,7 @@ class _ExploreBooksSectionState extends State<ExploreBooksSection> {
                   vm.selectedGenre == genre ? null : genre,
                 ),
                 selectedColor: AppColors.deepBurgundy,
+                checkmarkColor: AppColors.paperWhite,
                 labelStyle: TextStyle(
                   color: vm.selectedGenre == genre
                       ? AppColors.paperWhite

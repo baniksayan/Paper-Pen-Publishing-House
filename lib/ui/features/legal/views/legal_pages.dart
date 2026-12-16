@@ -39,6 +39,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               const SectionHeader(
                 eyebrow: 'Legal',
                 title: 'Privacy Policy',
+                headingLevel: 1,
               ),
               const SizedBox(height: 22),
               _LegalBlock(
@@ -106,6 +107,7 @@ class TermsConditionsPage extends StatelessWidget {
               const SectionHeader(
                 eyebrow: 'Legal',
                 title: 'Terms and Conditions',
+                headingLevel: 1,
               ),
               const SizedBox(height: 22),
               _LegalBlock(
@@ -158,7 +160,11 @@ class _LegalBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(heading, style: textTheme.titleLarge),
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            child: Text(heading, style: textTheme.titleLarge),
+          ),
           const SizedBox(height: 6),
           Text(body, style: textTheme.bodyLarge),
         ],

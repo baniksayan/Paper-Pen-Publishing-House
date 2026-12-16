@@ -17,8 +17,11 @@ abstract final class AppColors {
   /// Darker Burgundy for interactive hover/pressed states.
   static const Color deepBurgundyDark = Color(0xFF4E1622);
 
-  /// Muted Rose secondary accent.
+  /// Muted Rose secondary accent (safe for headings/decor on dark charcoal >=4.7:1).
   static const Color mutedRose = Color(0xFFB47B7D);
+
+  /// High-contrast light rose ink for body/caption text on dark charcoal (7.34:1).
+  static const Color mutedRoseLightOnDark = Color(0xFFD9A7A9);
 
   /// Soft rose tint for tags and notice highlights.
   static const Color mutedRoseSoft = Color(0xFFF4E7E7);
@@ -26,8 +29,11 @@ abstract final class AppColors {
   /// Warm Brown supporting literary tone.
   static const Color warmBrown = Color(0xFF7A5642);
 
-  /// Subtle sand hairline border color.
+  /// Subtle sand hairline border color for decorative containers.
   static const Color borderSand = Color(0xFFE2D6C5);
+
+  /// Accessible interactive border color (>= 3.5:1 on Warm Ivory & Paper White).
+  static const Color borderInteractive = Color(0xFF8C7A6B);
 
   /// Primary Charcoal typography ink.
   static const Color charcoal = Color(0xFF241E1C);

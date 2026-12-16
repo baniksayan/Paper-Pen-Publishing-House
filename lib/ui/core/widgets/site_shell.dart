@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
@@ -9,7 +10,7 @@ import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/paper_pen_emblem.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
 
-/// Shared application navigation bar, enquiry bag drawer trigger, and footer.
+/// Shared application navigation bar, semantic landmarks, enquiry bag drawer, and footer.
 class SiteShell extends StatelessWidget {
   /// Creates a [SiteShell].
   const SiteShell({
@@ -48,15 +49,22 @@ class SiteShell extends StatelessWidget {
           : null,
       body: Column(
         children: [
-          _StickyHeaderBar(
-            currentPath: currentPath,
-            isDesktopNav: isDesktopNav,
-            enquiryBag: enquiryBag,
-            onOpenBag: () => showEnquiryBagDialog(
-              context: context,
-              bag: enquiryBag,
-              siteConfig: siteConfig,
-              launcher: launcher,
+          Semantics(
+            container: true,
+            role: SemanticsRole.navigation,
+            label: 'Primary navigation',
+            child: FocusTraversalGroup(
+              child: _StickyHeaderBar(
+                currentPath: currentPath,
+                isDesktopNav: isDesktopNav,
+                enquiryBag: enquiryBag,
+                onOpenBag: () => showEnquiryBagDialog(
+                  context: context,
+                  bag: enquiryBag,
+                  siteConfig: siteConfig,
+                  launcher: launcher,
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -64,10 +72,20 @@ class SiteShell extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  body,
-                  SiteFooter(
-                    siteConfig: siteConfig,
-                    launcher: launcher,
+                  Semantics(
+                    container: true,
+                    role: SemanticsRole.main,
+                    child: FocusTraversalGroup(child: body),
+                  ),
+                  Semantics(
+                    container: true,
+                    role: SemanticsRole.contentInfo,
+                    child: FocusTraversalGroup(
+                      child: SiteFooter(
+                        siteConfig: siteConfig,
+                        launcher: launcher,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -94,29 +112,45 @@ class _StickyHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final isCompact = width < AppBreakpoints.tablet;
+
     return Material(
       color: AppColors.paperWhite.withValues(alpha: 0.96),
       child: Container(
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.borderSand)),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: ResponsiveContainer(
           child: Row(
             children: [
               Expanded(
-                flex: isDesktopNav ? 0 : 1,
-                child: InkWell(
-                  onTap: () => context.go('/'),
-                  borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 2),
-                    child: BrandWordmark(showSubtitle: false, emblemSize: 38),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    link: true,
+                    label: 'Paper Pen Publishing House home',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () => context.go('/'),
+                      borderRadius: BorderRadius.circular(8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: BrandWordmark(
+                            showSubtitle: false,
+                            emblemSize: isCompact ? 32 : 38,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               if (isDesktopNav) ...[
-                const Spacer(),
                 _NavLink(
                   label: 'Home',
                   active: currentPath == '/',
@@ -142,32 +176,47 @@ class _StickyHeaderBar extends StatelessWidget {
                   active: currentPath == '/contact',
                   onTap: () => context.go('/contact'),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
               ],
               ListenableBuilder(
                 listenable: enquiryBag,
                 builder: (context, _) {
                   final count = enquiryBag.totalCount;
-                  return OutlinedButton.icon(
-                    onPressed: onOpenBag,
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                  final buttonLabel = isCompact
+                      ? (count > 0 ? '$count' : 'List')
+                      : (count > 0 ? 'Enquiry List ($count)' : 'Enquiry List');
+                  return Semantics(
+                    button: true,
+                    liveRegion: true,
+                    label: count > 0
+                        ? 'Open Book Enquiry List, $count books selected'
+                        : 'Open Book Enquiry List, empty',
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: 'Open Book Enquiry List',
+                      child: OutlinedButton.icon(
+                        onPressed: onOpenBag,
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 12 : 14,
+                            vertical: 10,
+                          ),
+                          minimumSize: const Size(48, 44),
+                          side: BorderSide(
+                            color: count > 0
+                                ? AppColors.deepBurgundy
+                                : AppColors.borderInteractive,
+                          ),
+                          backgroundColor: count > 0
+                              ? AppColors.mutedRoseSoft
+                              : AppColors.warmIvory,
+                        ),
+                        icon: const Icon(Icons.menu_book_rounded, size: 16),
+                        label: Text(
+                          buttonLabel,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                       ),
-                      side: BorderSide(
-                        color: count > 0
-                            ? AppColors.deepBurgundy
-                            : AppColors.borderSand,
-                      ),
-                      backgroundColor: count > 0
-                          ? AppColors.mutedRoseSoft
-                          : AppColors.warmIvory,
-                    ),
-                    icon: const Icon(Icons.menu_book_rounded, size: 17),
-                    label: Text(
-                      count > 0 ? 'Enquiry List ($count)' : 'Enquiry List',
-                      style: const TextStyle(fontSize: 13),
                     ),
                   );
                 },
@@ -209,21 +258,33 @@ class _NavLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          foregroundColor:
-              active ? AppColors.deepBurgundy : AppColors.charcoal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          backgroundColor:
-              active ? AppColors.mutedRoseSoft : Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+      child: Semantics(
+        selected: active,
+        link: true,
+        child: TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor:
+                active ? AppColors.deepBurgundy : AppColors.charcoal,
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            backgroundColor:
+                active ? AppColors.mutedRoseSoft : Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: active
+                  ? BorderSide(
+                      color: AppColors.deepBurgundy.withValues(alpha: 0.35),
+                    )
+                  : BorderSide.none,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
       ),
@@ -257,7 +318,10 @@ class _MobileNavigationDrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const BrandWordmark(emblemSize: 36),
+              const BrandWordmark(
+                emblemSize: 36,
+                allowMultiLine: true,
+              ),
               const SizedBox(height: 20),
               const Divider(),
               const SizedBox(height: 12),
@@ -301,7 +365,10 @@ class _MobileNavigationDrawer extends StatelessWidget {
                       Navigator.of(context).pop();
                       onOpenBag();
                     },
-                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 18,
+                    ),
                     label: Text(
                       'WhatsApp Enquiry List (${enquiryBag.totalCount})',
                     ),
@@ -331,19 +398,23 @@ class _DrawerNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return Semantics(
       selected: active,
-      selectedTileColor: AppColors.mutedRoseSoft,
-      selectedColor: AppColors.deepBurgundy,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      leading: Icon(icon),
-      title: Text(
-        label,
-        style: TextStyle(
-          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+      link: true,
+      child: ListTile(
+        selected: active,
+        selectedTileColor: AppColors.mutedRoseSoft,
+        selectedColor: AppColors.deepBurgundy,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        leading: Icon(icon),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
+        onTap: onTap,
       ),
-      onTap: onTap,
     );
   }
 }
@@ -363,165 +434,186 @@ Future<void> showEnquiryBagDialog({
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (sheetContext) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
-            ),
-            child: ListenableBuilder(
-              listenable: bag,
-              builder: (context, _) {
-                final textTheme = Theme.of(context).textTheme;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Your Book Enquiry List',
-                            style: textTheme.headlineMedium?.copyWith(
-                              fontSize: 22,
+      return Semantics(
+        scopesRoute: true,
+        namesRoute: true,
+        role: SemanticsRole.dialog,
+        label: 'Your Book Enquiry List',
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
+              ),
+              child: ListenableBuilder(
+                listenable: bag,
+                builder: (context, _) {
+                  final textTheme = Theme.of(context).textTheme;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              headingLevel: 2,
+                              child: Text(
+                                'Your Book Enquiry List',
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontSize: 22,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Close enquiry list',
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Direct online checkout is planned for a future update. Send your selected titles on WhatsApp to confirm live stock and book fair pricing.',
-                      style: textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 16),
-                    if (bag.items.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: AppColors.warmIvory,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.borderSand),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.menu_book_outlined,
-                              size: 32,
-                              color: AppColors.warmBrown,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'No books added yet',
-                              style: textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Tap the bookmark icon on any book to build a reading list, or message us directly with the book title you are searching for.',
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Flexible(
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: bag.items.length,
-                          separatorBuilder: (_, _) => const Divider(height: 16),
-                          itemBuilder: (_, index) {
-                            final item = bag.items[index];
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.book.title,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                      Text(
-                                        item.book.author ??
-                                            item.book.primaryGenre.label,
-                                        style: textTheme.bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Decrease quantity',
-                                  onPressed: () => bag.decrement(item.book.id),
-                                  icon: const Icon(
-                                    Icons.remove_circle_outline_rounded,
-                                    size: 20,
-                                  ),
-                                ),
-                                Text(
-                                  '${item.quantity}',
-                                  style: textTheme.labelLarge,
-                                ),
-                                IconButton(
-                                  tooltip: 'Increase quantity',
-                                  onPressed: () => bag.increment(item.book.id),
-                                  icon: const Icon(
-                                    Icons.add_circle_outline_rounded,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        if (bag.items.isNotEmpty) ...[
-                          TextButton(
-                            onPressed: bag.clear,
-                            child: const Text('Clear All'),
+                          IconButton(
+                            tooltip: 'Close enquiry list',
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            icon: const Icon(Icons.close_rounded),
                           ),
-                          const SizedBox(width: 8),
                         ],
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () {
-                              final msg = bag.buildCombinedWhatsappMessage();
-                              launcher.openUri(
-                                siteConfig.buildWhatsappUri(msg),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Direct online checkout is planned for a future update. Send your selected titles on WhatsApp to confirm live stock and book fair pricing.',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 16),
+                      if (bag.items.isEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: AppColors.warmIvory,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.borderSand),
+                          ),
+                          child: Column(
+                            children: [
+                              const ExcludeSemantics(
+                                child: Icon(
+                                  Icons.menu_book_outlined,
+                                  size: 32,
+                                  color: AppColors.warmBrown,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'No books added yet',
+                                style: textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Tap the bookmark icon on any book to build a reading list, or message us directly with the book title you are searching for.',
+                                textAlign: TextAlign.center,
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Flexible(
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: bag.items.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 16),
+                            itemBuilder: (_, index) {
+                              final item = bag.items[index];
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.book.title,
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(fontSize: 15),
+                                        ),
+                                        Text(
+                                          item.book.author ??
+                                              item.book.primaryGenre.label,
+                                          style: textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip:
+                                        'Decrease quantity for ${item.book.title}',
+                                    onPressed: () => bag.decrement(item.book.id),
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline_rounded,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  Semantics(
+                                    container: true,
+                                    liveRegion: true,
+                                    excludeSemantics: true,
+                                    label:
+                                        'Quantity ${item.quantity} for ${item.book.title}',
+                                    child: Text(
+                                      '${item.quantity}',
+                                      style: textTheme.labelLarge,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip:
+                                        'Increase quantity for ${item.book.title}',
+                                    onPressed: () => bag.increment(item.book.id),
+                                    icon: const Icon(
+                                      Icons.add_circle_outline_rounded,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
                               );
                             },
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.whatsappGreen,
-                            ),
-                            icon: const Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              size: 18,
-                            ),
-                            label: Text(
-                              bag.items.isEmpty
-                                  ? 'Message on WhatsApp'
-                                  : 'Send List on WhatsApp',
-                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          if (bag.items.isNotEmpty) ...[
+                            TextButton(
+                              onPressed: bag.clear,
+                              child: const Text('Clear All'),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: () {
+                                final msg = bag.buildCombinedWhatsappMessage();
+                                launcher.openUri(
+                                  siteConfig.buildWhatsappUri(msg),
+                                );
+                              },
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.whatsappGreen,
+                              ),
+                              icon: const Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                bag.items.isEmpty
+                                    ? 'Message on WhatsApp'
+                                    : 'Send List on WhatsApp',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -561,21 +653,32 @@ class SiteFooter extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 4, child: _buildMissionColumn(textTheme)),
+                  Expanded(
+                    flex: 4,
+                    child: FocusTraversalGroup(
+                      child: _buildMissionColumn(textTheme),
+                    ),
+                  ),
                   const SizedBox(width: 36),
                   Expanded(
                     flex: 2,
-                    child: _buildNavigationColumn(context, textTheme),
+                    child: FocusTraversalGroup(
+                      child: _buildNavigationColumn(context, textTheme),
+                    ),
                   ),
                   const SizedBox(width: 24),
                   Expanded(
                     flex: 3,
-                    child: _buildCategoriesColumn(context, textTheme),
+                    child: FocusTraversalGroup(
+                      child: _buildCategoriesColumn(context, textTheme),
+                    ),
                   ),
                   const SizedBox(width: 24),
                   Expanded(
                     flex: 3,
-                    child: _buildContactColumn(textTheme),
+                    child: FocusTraversalGroup(
+                      child: _buildContactColumn(textTheme),
+                    ),
                   ),
                 ],
               )
@@ -586,19 +689,28 @@ class SiteFooter extends StatelessWidget {
                   _buildMissionColumn(textTheme),
                   const SizedBox(height: 32),
                   Wrap(
-                    spacing: 36,
+                    spacing: 32,
                     runSpacing: 28,
                     children: [
-                      SizedBox(
-                        width: 190,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 170,
+                          maxWidth: 230,
+                        ),
                         child: _buildNavigationColumn(context, textTheme),
                       ),
-                      SizedBox(
-                        width: 240,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 200,
+                          maxWidth: 280,
+                        ),
                         child: _buildCategoriesColumn(context, textTheme),
                       ),
-                      SizedBox(
-                        width: 260,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 220,
+                          maxWidth: 320,
+                        ),
                         child: _buildContactColumn(textTheme),
                       ),
                     ],
@@ -606,7 +718,7 @@ class SiteFooter extends StatelessWidget {
                 ],
               ),
             const SizedBox(height: 36),
-            Divider(color: AppColors.paperWhite.withValues(alpha: 0.14)),
+            Divider(color: AppColors.paperWhite.withValues(alpha: 0.2)),
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -617,22 +729,23 @@ class SiteFooter extends StatelessWidget {
                 Text(
                   '© ${siteConfig.establishedYear}–2026 ${siteConfig.brandName}. Founded by ${siteConfig.founder} & ${siteConfig.coFounder}.',
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.softCream.withValues(alpha: 0.78),
+                    color: AppColors.softCream.withValues(alpha: 0.84),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _FooterTextLink(
                       label: 'Privacy Policy',
                       onTap: () => context.go('/privacy'),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ExcludeSemantics(
                       child: Text(
                         '•',
                         style: TextStyle(
-                          color: AppColors.softCream.withValues(alpha: 0.45),
+                          color: AppColors.softCream.withValues(alpha: 0.55),
                         ),
                       ),
                     ),
@@ -658,19 +771,20 @@ class SiteFooter extends StatelessWidget {
           lightText: true,
           showSubtitle: true,
           emblemSize: 40,
+          allowMultiLine: true,
         ),
         const SizedBox(height: 16),
         Text(
           'Good books shouldn\'t be a luxury. Bringing stories, self-help, psychology, and Bengali literature closer to every reader across North Bengal book fairs since ${siteConfig.establishedYear}.',
           style: textTheme.bodyMedium?.copyWith(
-            color: AppColors.softCream.withValues(alpha: 0.85),
+            color: AppColors.softCream.withValues(alpha: 0.88),
           ),
         ),
         const SizedBox(height: 14),
         Text(
           'Operating via book fair stalls across ${siteConfig.primaryFairs.join(", ")} • Online store & permanent shop planned for the future.',
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.softCream.withValues(alpha: 0.68),
+            color: AppColors.softCream.withValues(alpha: 0.78),
           ),
         ),
       ],
@@ -682,7 +796,7 @@ class SiteFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _footerHeading(textTheme, 'Explore'),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _FooterTextLink(label: 'Homepage', onTap: () => context.go('/')),
         _FooterTextLink(
           label: 'Book Catalogue',
@@ -719,28 +833,41 @@ class SiteFooter extends StatelessWidget {
           runSpacing: 8,
           children: BookGenre.values
               .map(
-                (genre) => InkWell(
-                  onTap: () => context.go(
-                    '/books?genre=${Uri.encodeQueryComponent(genre.label)}',
-                  ),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
+                (genre) => Semantics(
+                  link: true,
+                  label: 'Browse ${genre.label} books',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => context.go(
+                      '/books?genre=${Uri.encodeQueryComponent(genre.label)}',
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.paperWhite.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: AppColors.paperWhite.withValues(alpha: 0.14),
+                    focusColor: AppColors.paperWhite.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: 44,
+                        minWidth: 44,
                       ),
-                    ),
-                    child: Text(
-                      genre.label,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.softCream.withValues(alpha: 0.9),
-                        fontSize: 12,
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.paperWhite.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.paperWhite.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Text(
+                          genre.label,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.softCream,
+                            fontSize: 12.5,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -757,7 +884,7 @@ class SiteFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _footerHeading(textTheme, 'Connect With Us'),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _FooterTextLink(
           label: 'WhatsApp / Phone: ${siteConfig.phoneDisplay}',
           onTap: () => launcher.openUri(siteConfig.buildWhatsappUri()),
@@ -774,7 +901,7 @@ class SiteFooter extends StatelessWidget {
         Text(
           siteConfig.operatingRegion,
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.softCream.withValues(alpha: 0.78),
+            color: AppColors.softCream.withValues(alpha: 0.84),
           ),
         ),
         const SizedBox(height: 10),
@@ -783,8 +910,8 @@ class SiteFooter extends StatelessWidget {
               ? 'Instagram: ${siteConfig.instagramHandle ?? siteConfig.instagramUrl}'
               : 'Instagram & Facebook: Official links added upon confirmation',
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.mutedRose.withValues(alpha: 0.9),
-            fontSize: 12,
+            color: AppColors.mutedRoseLightOnDark,
+            fontSize: 12.5,
           ),
         ),
       ],
@@ -792,12 +919,16 @@ class SiteFooter extends StatelessWidget {
   }
 
   Widget _footerHeading(TextTheme textTheme, String title) {
-    return Text(
-      title.toUpperCase(),
-      style: textTheme.labelMedium?.copyWith(
-        color: AppColors.mutedRose,
-        letterSpacing: 1.0,
-        fontSize: 11.5,
+    return Semantics(
+      header: true,
+      headingLevel: 2,
+      child: Text(
+        title.toUpperCase(),
+        style: textTheme.labelMedium?.copyWith(
+          color: AppColors.mutedRoseLightOnDark,
+          letterSpacing: 1.0,
+          fontSize: 11.5,
+        ),
       ),
     );
   }
@@ -814,16 +945,28 @@ class _FooterTextLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+    return Semantics(
+      link: true,
       child: InkWell(
         onTap: onTap,
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.softCream.withValues(alpha: 0.88),
-                fontSize: 13.5,
+        focusColor: AppColors.paperWhite.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(6),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.softCream.withValues(alpha: 0.92),
+                      fontSize: 13.5,
+                    ),
               ),
+            ),
+          ),
         ),
       ),
     );

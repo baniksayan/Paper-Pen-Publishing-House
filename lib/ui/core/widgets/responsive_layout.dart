@@ -86,6 +86,7 @@ class SectionHeader extends StatelessWidget {
     this.subtitle,
     this.centered = false,
     this.maxTextWidth = 700,
+    this.headingLevel = 2,
   });
 
   final String eyebrow;
@@ -93,6 +94,7 @@ class SectionHeader extends StatelessWidget {
   final String? subtitle;
   final bool centered;
   final double maxTextWidth;
+  final int headingLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +131,7 @@ class SectionHeader extends StatelessWidget {
             const SizedBox(height: 14),
             Semantics(
               header: true,
+              headingLevel: headingLevel,
               child: Text(
                 title,
                 textAlign: centered ? TextAlign.center : TextAlign.start,

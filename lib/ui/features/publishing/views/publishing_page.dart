@@ -40,6 +40,7 @@ class PublishingPage extends StatelessWidget {
             child: SectionHeader(
               eyebrow: 'Supporting Initiative',
               title: 'Support for Independent Authors.',
+              headingLevel: 1,
               subtitle:
                   'While Paper Pen Publishing House focuses primarily on making affordable books accessible to readers at book fairs, we also support independent authors.',
             ),
@@ -56,9 +57,13 @@ class PublishingPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '1. Book Fair Stall Display Support',
-                          style: textTheme.titleLarge,
+                        Semantics(
+                          header: true,
+                          headingLevel: 2,
+                          child: Text(
+                            '1. Book Fair Stall Display Support',
+                            style: textTheme.titleLarge,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -76,9 +81,13 @@ class PublishingPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '2. Publishing-Related Service Starting at ₹${siteConfig.publishingStartingPriceInr}',
-                          style: textTheme.titleLarge,
+                        Semantics(
+                          header: true,
+                          headingLevel: 2,
+                          child: Text(
+                            '2. Publishing-Related Service Starting at ₹${siteConfig.publishingStartingPriceInr}',
+                            style: textTheme.titleLarge,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(

@@ -11,11 +11,13 @@ class BookCoverPlate extends StatelessWidget {
   const BookCoverPlate({
     super.key,
     required this.book,
-    this.height = 196,
+    this.minHeight = 160,
+    this.decorativeOnly = false,
   });
 
   final Book book;
-  final double height;
+  final double minHeight;
+  final bool decorativeOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -24,15 +26,18 @@ class BookCoverPlate extends StatelessWidget {
     if (book.coverImageUrl != null && book.coverImageUrl!.isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: SizedBox(
-          height: height,
-          width: double.infinity,
-          child: Image.network(
-            book.coverImageUrl!,
-            fit: BoxFit.cover,
-            semanticLabel: '${book.title} book cover',
-            errorBuilder: (context, error, stackTrace) =>
-                _buildTypographicCover(palette),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight, maxHeight: minHeight + 48),
+          child: SizedBox(
+            width: double.infinity,
+            child: Image.network(
+              book.coverImageUrl!,
+              fit: BoxFit.cover,
+              excludeFromSemantics: decorativeOnly,
+              semanticLabel: decorativeOnly ? null : '${book.title} book cover',
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildTypographicCover(palette),
+            ),
           ),
         ),
       );
@@ -42,117 +47,126 @@ class BookCoverPlate extends StatelessWidget {
   }
 
   Widget _buildTypographicCover(_CoverPalette palette) {
-    return Semantics(
-      label: 'Book cover plate for ${book.title}',
-      child: Container(
-        height: height,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: palette.background,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: palette.border, width: 1),
-        ),
-        child: Stack(
+    final card = Container(
+      width: double.infinity,
+      constraints: BoxConstraints(minHeight: minHeight),
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: palette.border, width: 1),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Subtle book spine crease on the left edge
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
+            Container(
               width: 14,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: palette.spine,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(9),
-                    bottomLeft: Radius.circular(9),
-                  ),
+              decoration: BoxDecoration(
+                color: palette.spine,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(9),
+                  bottomLeft: Radius.circular(9),
                 ),
               ),
             ),
-            // Inner editorial frame rule
-            Positioned.fill(
-              left: 20,
-              top: 10,
-              right: 10,
-              bottom: 10,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(
-                    color: palette.rule.withValues(alpha: 0.45),
-                    width: 1,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: palette.rule.withValues(alpha: 0.45),
+                      width: 1,
+                    ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            book.primaryGenre.label.toUpperCase(),
-                            maxLines: 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              book.primaryGenre.label.toUpperCase(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: AppTheme.bodyFontFamily,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                                color: palette.eyebrow,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: palette.rule,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            book.title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTheme.displayFontFamily,
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.18,
+                              color: palette.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            width: 28,
+                            height: 1.5,
+                            color: palette.rule,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            book.author ?? '${book.language} Edition',
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: AppTheme.bodyFontFamily,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                              color: palette.eyebrow,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: palette.foreground.withValues(alpha: 0.9),
                             ),
                           ),
-                        ),
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: palette.rule,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Text(
-                      book.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTheme.displayFontFamily,
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.18,
-                        color: palette.foreground,
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 28,
-                      height: 1.5,
-                      color: palette.rule,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      book.author ?? '${book.language} Edition',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTheme.bodyFontFamily,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: palette.foreground.withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+
+    if (decorativeOnly) {
+      return ExcludeSemantics(child: card);
+    }
+
+    return Semantics(
+      image: true,
+      excludeSemantics: true,
+      label: '${book.title} book cover',
+      child: card,
     );
   }
 

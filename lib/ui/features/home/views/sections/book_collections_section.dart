@@ -58,6 +58,7 @@ class BookCollectionsSection extends StatelessWidget {
                     selected: selected,
                     onSelected: (_) => viewModel.selectCollectionTag(tag),
                     selectedColor: AppColors.deepBurgundy,
+                    checkmarkColor: AppColors.paperWhite,
                     backgroundColor: AppColors.softCream,
                     side: BorderSide(
                       color: selected

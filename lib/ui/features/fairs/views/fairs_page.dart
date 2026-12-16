@@ -56,7 +56,10 @@ class _FairsPageState extends State<FairsPage> {
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 120),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.deepBurgundy),
+                child: CircularProgressIndicator(
+                  color: AppColors.deepBurgundy,
+                  semanticsLabel: 'Loading book fair schedule',
+                ),
               ),
             )
           : Column(

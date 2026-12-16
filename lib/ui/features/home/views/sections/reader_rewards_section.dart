@@ -114,48 +114,52 @@ class ReaderRewardsSection extends StatelessWidget {
                   .map(
                     (perk) => SizedBox(
                       width: cardW,
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.paperWhite,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.borderSand),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.mutedRoseSoft,
-                                borderRadius: BorderRadius.circular(8),
+                      child: MergeSemantics(
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.paperWhite,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.borderSand),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ExcludeSemantics(
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.mutedRoseSoft,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Icon(
+                                    perk.icon,
+                                    size: 19,
+                                    color: AppColors.deepBurgundy,
+                                  ),
+                                ),
                               ),
-                              child: Icon(
-                                perk.icon,
-                                size: 19,
-                                color: AppColors.deepBurgundy,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    perk.title,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontSize: 14.5,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      perk.title,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontSize: 14.5,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    perk.description,
-                                    style: textTheme.bodySmall,
-                                  ),
-                                ],
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      perk.description,
+                                      style: textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

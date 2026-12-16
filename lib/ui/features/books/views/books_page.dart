@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:paper_pen_publishing_house/data/repositories/catalog_repository.dart';
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
 import 'package:paper_pen_publishing_house/domain/models/book.dart';
 import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
@@ -16,14 +17,14 @@ class BooksPage extends StatefulWidget {
   /// Creates a [BooksPage].
   const BooksPage({
     super.key,
-    required this.viewModel,
+    required this.catalogRepository,
     required this.enquiryBag,
     required this.siteConfig,
     required this.launcher,
     this.initialGenreLabel,
   });
 
-  final BooksViewModel viewModel;
+  final BookCatalogRepository catalogRepository;
   final EnquiryBagController enquiryBag;
   final SiteConfig siteConfig;
   final ExternalLauncherService launcher;
@@ -34,13 +35,15 @@ class BooksPage extends StatefulWidget {
 }
 
 class _BooksPageState extends State<BooksPage> {
+  late final BooksViewModel _viewModel;
   late final TextEditingController _searchController;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    widget.viewModel.load(initialGenreLabel: widget.initialGenreLabel);
+    _viewModel = BooksViewModel(catalogRepository: widget.catalogRepository);
+    _viewModel.load(initialGenreLabel: widget.initialGenreLabel);
   }
 
   @override
@@ -48,7 +51,7 @@ class _BooksPageState extends State<BooksPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialGenreLabel != widget.initialGenreLabel &&
         widget.initialGenreLabel != null) {
-      widget.viewModel.selectGenre(
+      _viewModel.selectGenre(
         BookGenre.tryParse(widget.initialGenreLabel!),
       );
     }
@@ -57,6 +60,7 @@ class _BooksPageState extends State<BooksPage> {
   @override
   void dispose() {
     _searchController.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
@@ -70,9 +74,9 @@ class _BooksPageState extends State<BooksPage> {
       enquiryBag: widget.enquiryBag,
       launcher: widget.launcher,
       body: ListenableBuilder(
-        listenable: widget.viewModel,
+        listenable: _viewModel,
         builder: (context, _) {
-          final vm = widget.viewModel;
+          final vm = _viewModel;
           final books = vm.filteredBooks;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,6 +90,7 @@ class _BooksPageState extends State<BooksPage> {
                     const SectionHeader(
                       eyebrow: 'Full Catalogue',
                       title: 'Explore Books Across Every Genre.',
+                      headingLevel: 1,
                       subtitle:
                           'Search titles we have carried across our North Bengal book fairs, save favourites to your Enquiry List, and check current availability directly via WhatsApp.',
                     ),
@@ -119,6 +124,7 @@ class _BooksPageState extends State<BooksPage> {
                         child: Center(
                           child: CircularProgressIndicator(
                             color: AppColors.deepBurgundy,
+                            semanticsLabel: 'Loading book catalogue',
                           ),
                         ),
                       )
@@ -127,10 +133,14 @@ class _BooksPageState extends State<BooksPage> {
                         children: [
                           _buildControls(vm, textTheme),
                           const SizedBox(height: 18),
-                          Text(
-                            'Showing ${books.length} curated ${books.length == 1 ? 'title' : 'titles'}',
-                            style: textTheme.labelMedium?.copyWith(
-                              color: AppColors.warmBrown,
+                          Semantics(
+                            container: true,
+                            liveRegion: true,
+                            child: Text(
+                              'Showing ${books.length} curated ${books.length == 1 ? 'title' : 'titles'}',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.warmBrown,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -170,7 +180,7 @@ class _BooksPageState extends State<BooksPage> {
       controller: _searchController,
       onChanged: vm.setSearchQuery,
       decoration: InputDecoration(
-        hintText: 'Search book title, author, genre, or ISBN...',
+        hintText: 'Search title, author, or genre...',
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: vm.searchQuery.isNotEmpty
             ? IconButton(
@@ -187,6 +197,7 @@ class _BooksPageState extends State<BooksPage> {
 
     final sortField = DropdownButtonFormField<BookSortOption>(
       initialValue: vm.sortOption,
+      isExpanded: true,
       decoration: const InputDecoration(labelText: 'Sort by'),
       items: BookSortOption.values
           .map(
@@ -228,12 +239,28 @@ class _BooksPageState extends State<BooksPage> {
                 selected: vm.selectedLanguage == lang,
                 onSelected: (_) => vm.selectLanguage(lang),
                 selectedColor: AppColors.mutedSageSoft,
+                checkmarkColor: AppColors.mutedSage,
+                labelStyle: TextStyle(
+                  color: vm.selectedLanguage == lang
+                      ? AppColors.charcoal
+                      : AppColors.charcoalMuted,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             FilterChip(
               label: const Text('Confirmed In-Stock Only'),
               selected: vm.confirmedOnly,
               onSelected: vm.setConfirmedOnly,
               selectedColor: AppColors.mutedSageSoft,
+              checkmarkColor: AppColors.mutedSage,
+              labelStyle: TextStyle(
+                color: vm.confirmedOnly
+                    ? AppColors.charcoal
+                    : AppColors.charcoalMuted,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ],
         ),
@@ -247,10 +274,13 @@ class _BooksPageState extends State<BooksPage> {
               selected: vm.selectedGenre == null,
               onSelected: (_) => vm.selectGenre(null),
               selectedColor: AppColors.deepBurgundy,
+              checkmarkColor: AppColors.paperWhite,
               labelStyle: TextStyle(
                 color: vm.selectedGenre == null
                     ? AppColors.paperWhite
                     : AppColors.charcoal,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
               ),
             ),
             for (final genre in BookGenre.values)
@@ -261,10 +291,13 @@ class _BooksPageState extends State<BooksPage> {
                   vm.selectedGenre == genre ? null : genre,
                 ),
                 selectedColor: AppColors.deepBurgundy,
+                checkmarkColor: AppColors.paperWhite,
                 labelStyle: TextStyle(
                   color: vm.selectedGenre == genre
                       ? AppColors.paperWhite
                       : AppColors.charcoal,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
                 ),
               ),
           ],

@@ -41,14 +41,16 @@ class ReaderCommunitySection extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           if (isWide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < highlights.length; i++) ...[
-                  Expanded(child: _HighlightCard(highlight: highlights[i])),
-                  if (i < highlights.length - 1) const SizedBox(width: 18),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < highlights.length; i++) ...[
+                    Expanded(child: _HighlightCard(highlight: highlights[i])),
+                    if (i < highlights.length - 1) const SizedBox(width: 18),
+                  ],
                 ],
-              ],
+              ),
             )
           else
             Column(
@@ -96,9 +98,11 @@ class ReaderCommunitySection extends StatelessWidget {
                               color: AppColors.deepBurgundy,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Reader Voices & Book Fair Moments',
-                              style: textTheme.titleMedium,
+                            Expanded(
+                              child: Text(
+                                'Reader Voices & Book Fair Moments',
+                                style: textTheme.titleMedium,
+                              ),
                             ),
                           ],
                         ),
@@ -169,8 +173,8 @@ class _TestimonialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 340,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(20),

@@ -128,8 +128,9 @@ class _MilestoneBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.paperWhite,
         borderRadius: BorderRadius.circular(10),
@@ -153,6 +154,7 @@ class _MilestoneBadge extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

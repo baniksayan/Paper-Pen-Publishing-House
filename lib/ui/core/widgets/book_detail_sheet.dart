@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:paper_pen_publishing_house/data/services/external_launcher_service.dart';
@@ -20,24 +21,30 @@ Future<void> showBookDetailModal({
 }) {
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: AppColors.paperWhite,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 740),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: BookDetailContent(
-            book: book,
-            enquiryBag: enquiryBag,
-            siteConfig: siteConfig,
-            launcher: launcher,
-            onClose: () => Navigator.of(dialogContext).pop(),
-            onOpenFullPage: () {
-              Navigator.of(dialogContext).pop();
-              context.go('/books/${book.id}');
-            },
+    builder: (dialogContext) => Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      role: SemanticsRole.dialog,
+      label: 'Book details for ${book.title}',
+      child: Dialog(
+        backgroundColor: AppColors.paperWhite,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 740),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: BookDetailContent(
+              book: book,
+              enquiryBag: enquiryBag,
+              siteConfig: siteConfig,
+              launcher: launcher,
+              onClose: () => Navigator.of(dialogContext).pop(),
+              onOpenFullPage: () {
+                Navigator.of(dialogContext).pop();
+                context.go('/books/${book.id}');
+              },
+            ),
           ),
         ),
       ),
@@ -73,7 +80,10 @@ class BookDetailContent extends StatelessWidget {
 
     final cover = SizedBox(
       width: isWide ? 220 : double.infinity,
-      child: BookCoverPlate(book: book, height: isWide ? 300 : 230),
+      child: BookCoverPlate(
+        book: book,
+        minHeight: isWide ? 290 : 210,
+      ),
     );
 
     final details = Column(
@@ -113,9 +123,13 @@ class BookDetailContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Text(
-          book.title,
-          style: textTheme.headlineMedium,
+        Semantics(
+          header: true,
+          headingLevel: 2,
+          child: Text(
+            book.title,
+            style: textTheme.headlineMedium,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -167,9 +181,12 @@ class BookDetailContent extends StatelessWidget {
                   ),
                 ),
                 if (onOpenFullPage != null)
-                  TextButton(
-                    onPressed: onOpenFullPage,
-                    child: const Text('Open Book Page →'),
+                  Semantics(
+                    link: true,
+                    child: TextButton(
+                      onPressed: onOpenFullPage,
+                      child: const Text('Open Book Page →'),
+                    ),
                   ),
               ],
             );
@@ -260,27 +277,41 @@ class BookDetailContent extends StatelessWidget {
     String value, {
     Color? highlight,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 112,
-          child: Text(
-            label,
-            style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+    return Builder(
+      builder: (context) {
+        final scaled = MediaQuery.textScalerOf(context).scale(1.0) >= 1.45;
+        final labelWidget = Text(
+          label,
+          style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+        );
+        final valueWidget = Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(
+            color: highlight ?? AppColors.charcoal,
+            fontWeight: highlight != null ? FontWeight.w600 : FontWeight.w400,
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            value,
-            style: textTheme.bodyMedium?.copyWith(
-              color: highlight ?? AppColors.charcoal,
-              fontWeight: highlight != null ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-        ),
-      ],
+        );
+
+        return MergeSemantics(
+          child: scaled
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    labelWidget,
+                    const SizedBox(height: 3),
+                    valueWidget,
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 112, child: labelWidget),
+                    const SizedBox(width: 12),
+                    Expanded(child: valueWidget),
+                  ],
+                ),
+        );
+      },
     );
   }
 }

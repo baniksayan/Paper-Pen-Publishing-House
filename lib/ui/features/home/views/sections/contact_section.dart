@@ -258,17 +258,23 @@ class _ContactSectionState extends State<ContactSection> {
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 10, child: infoColumn),
+                Expanded(
+                  flex: 10,
+                  child: FocusTraversalGroup(child: infoColumn),
+                ),
                 const SizedBox(width: 40),
-                Expanded(flex: 10, child: composerCard),
+                Expanded(
+                  flex: 10,
+                  child: FocusTraversalGroup(child: composerCard),
+                ),
               ],
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                infoColumn,
+                FocusTraversalGroup(child: infoColumn),
                 const SizedBox(height: 26),
-                composerCard,
+                FocusTraversalGroup(child: composerCard),
               ],
             ),
     );
@@ -297,22 +303,34 @@ class _ContactInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Card(
+    final scaled = MediaQuery.textScalerOf(context).scale(1.0) >= 1.4;
+    final stackActionBelow =
+        scaled || MediaQuery.sizeOf(context).width < 520;
+
+    final infoContent = Semantics(
+      link: onTap != null,
+      label: onTap != null ? '$title: $value' : null,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.mutedRoseSoft,
-                  borderRadius: BorderRadius.circular(10),
+              ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.mutedRoseSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: AppColors.deepBurgundy,
+                  ),
                 ),
-                child: Icon(icon, size: 20, color: AppColors.deepBurgundy),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -337,14 +355,42 @@ class _ContactInfoCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (actionLabel != null && onSecondaryAction != null)
-                TextButton(
-                  onPressed: onSecondaryAction,
-                  child: Text(actionLabel!),
-                ),
             ],
           ),
         ),
+      ),
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: stackActionBelow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  infoContent,
+                  if (actionLabel != null && onSecondaryAction != null) ...[
+                    const SizedBox(height: 6),
+                    TextButton(
+                      onPressed: onSecondaryAction,
+                      child: Text(actionLabel!),
+                    ),
+                  ],
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: infoContent),
+                  if (actionLabel != null && onSecondaryAction != null) ...[
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: onSecondaryAction,
+                      child: Text(actionLabel!),
+                    ),
+                  ],
+                ],
+              ),
       ),
     );
   }

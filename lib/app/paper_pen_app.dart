@@ -11,7 +11,8 @@ import 'package:paper_pen_publishing_house/domain/models/site_config.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_colors.dart';
 import 'package:paper_pen_publishing_house/ui/core/theme/app_theme.dart';
-import 'package:paper_pen_publishing_house/ui/features/books/view_models/books_view_model.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/responsive_layout.dart';
+import 'package:paper_pen_publishing_house/ui/core/widgets/site_shell.dart';
 import 'package:paper_pen_publishing_house/ui/features/books/views/book_detail_page.dart';
 import 'package:paper_pen_publishing_house/ui/features/books/views/books_page.dart';
 import 'package:paper_pen_publishing_house/ui/features/contact/views/contact_page.dart';
@@ -74,6 +75,14 @@ class _PaperPenAppState extends State<PaperPenApp> {
     _router = _buildRouter();
   }
 
+  @override
+  void didUpdateWidget(covariant PaperPenApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialLocation != widget.initialLocation) {
+      _router.go(widget.initialLocation);
+    }
+  }
+
   Future<void> _loadSiteConfig() async {
     try {
       final cfg = await _siteConfigRepository.getConfig();
@@ -104,13 +113,10 @@ class _PaperPenAppState extends State<PaperPenApp> {
           path: '/books',
           builder: (context, state) {
             final genreParam = state.uri.queryParameters['genre'];
-            final booksVm = BooksViewModel(
-              catalogRepository: _catalogRepository,
-            );
             return _withTitle(
               'Explore Books | Paper Pen Publishing House',
               BooksPage(
-                viewModel: booksVm,
+                catalogRepository: _catalogRepository,
                 enquiryBag: _enquiryBag,
                 siteConfig: _siteConfig,
                 launcher: _launcher,
@@ -208,10 +214,42 @@ class _PaperPenAppState extends State<PaperPenApp> {
       ],
       errorBuilder: (context, state) => _withTitle(
         'Page Not Found | Paper Pen Publishing House',
-        HomePage(
-          viewModel: _homeViewModel,
+        SiteShell(
+          currentPath: state.uri.path,
+          siteConfig: _siteConfig,
           enquiryBag: _enquiryBag,
           launcher: _launcher,
+          body: SectionSurface(
+            useCreamBackground: false,
+            verticalPadding: 80,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeader(
+                  eyebrow: 'Page Not Found',
+                  title: 'We Could Not Find That Page.',
+                  headingLevel: 1,
+                  subtitle:
+                      'The link you followed may have moved. Browse our curated books or return to the Paper Pen Publishing House homepage.',
+                ),
+                const SizedBox(height: 24),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    FilledButton(
+                      onPressed: () => context.go('/'),
+                      child: const Text('Return to Homepage'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => context.go('/books'),
+                      child: const Text('Explore Books'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -239,6 +277,7 @@ class _PaperPenAppState extends State<PaperPenApp> {
       debugShowCheckedModeBanner: false,
       title: 'Paper Pen Publishing House',
       theme: AppTheme.lightTheme,
+      highContrastTheme: AppTheme.highContrastLightTheme,
       routerConfig: _router,
     );
   }

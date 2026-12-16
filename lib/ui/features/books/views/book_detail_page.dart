@@ -68,6 +68,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
                 child: Center(
                   child: CircularProgressIndicator(
                     color: AppColors.deepBurgundy,
+                    semanticsLabel: 'Loading book details',
                   ),
                 ),
               )
@@ -75,9 +76,13 @@ class _BookDetailPageState extends State<BookDetailPage> {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Book Not Found',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  Semantics(
+                    header: true,
+                    headingLevel: 1,
+                    child: Text(
+                      'Book Not Found',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   const Text(

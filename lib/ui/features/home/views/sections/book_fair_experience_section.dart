@@ -81,9 +81,13 @@ class BookFairExperienceSection extends StatelessWidget {
           const SizedBox(height: 26),
           _buildUpcomingSchedulePanel(textTheme),
           const SizedBox(height: 26),
-          Text(
-            'Our North Bengal Book Fair Footprint',
-            style: textTheme.titleLarge,
+          Semantics(
+            header: true,
+            headingLevel: 3,
+            child: Text(
+              'Our North Bengal Book Fair Footprint',
+              style: textTheme.titleLarge,
+            ),
           ),
           const SizedBox(height: 14),
           if (isWide)
@@ -117,7 +121,14 @@ class BookFairExperienceSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Confirmed Upcoming Book Fairs', style: textTheme.titleLarge),
+          Semantics(
+            header: true,
+            headingLevel: 3,
+            child: Text(
+              'Confirmed Upcoming Book Fairs',
+              style: textTheme.titleLarge,
+            ),
+          ),
           const SizedBox(height: 12),
           for (final event in upcomingEvents) ...[
             BookFairEventCard(event: event),
@@ -154,10 +165,12 @@ class BookFairExperienceSection extends StatelessWidget {
                       color: AppColors.deepBurgundy,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'Upcoming Book Fair Schedule',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.deepBurgundy,
+                    Expanded(
+                      child: Text(
+                        'Upcoming Book Fair Schedule',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.deepBurgundy,
+                        ),
                       ),
                     ),
                   ],
@@ -210,8 +223,11 @@ class BookFairEventCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 6,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -269,10 +285,12 @@ class BookFairEventCard extends StatelessWidget {
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 6),
-                        child: Icon(
-                          Icons.circle,
-                          size: 5,
-                          color: AppColors.deepBurgundy,
+                        child: ExcludeSemantics(
+                          child: Icon(
+                            Icons.circle,
+                            size: 5,
+                            color: AppColors.deepBurgundy,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),

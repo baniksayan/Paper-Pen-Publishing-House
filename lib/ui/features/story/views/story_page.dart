@@ -96,24 +96,26 @@ class _IdentityFactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 260,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label.toUpperCase(),
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.deepBurgundy,
-                  fontSize: 11,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 290),
+      child: MergeSemantics(
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.deepBurgundy,
+                    fontSize: 11,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(value, style: textTheme.titleMedium),
-            ],
+                const SizedBox(height: 6),
+                Text(value, style: textTheme.titleMedium),
+              ],
+            ),
           ),
         ),
       ),

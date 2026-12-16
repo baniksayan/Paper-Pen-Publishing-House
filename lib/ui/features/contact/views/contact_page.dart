@@ -68,7 +68,10 @@ class _ContactPageState extends State<ContactPage> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 64),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.deepBurgundy),
+                child: CircularProgressIndicator(
+                  color: AppColors.deepBurgundy,
+                  semanticsLabel: 'Loading frequently asked questions',
+                ),
               ),
             )
           else

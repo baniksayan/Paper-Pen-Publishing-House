@@ -20,16 +20,18 @@ class PaperPenEmblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(size * 0.24),
-        border: Border.all(color: borderColor, width: 1.2),
-      ),
-      child: CustomPaint(
-        painter: _PaperPenEmblemPainter(inkColor: inkColor),
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(size * 0.24),
+          border: Border.all(color: borderColor, width: 1.2),
+        ),
+        child: CustomPaint(
+          painter: _PaperPenEmblemPainter(inkColor: inkColor),
+        ),
       ),
     );
   }
@@ -52,7 +54,6 @@ class _PaperPenEmblemPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
 
-    // Open left and right book leaves
     final leftPage = Path()
       ..moveTo(w * 0.23, h * 0.35)
       ..quadraticBezierTo(w * 0.37, h * 0.31, w * 0.50, h * 0.39)
@@ -70,7 +71,6 @@ class _PaperPenEmblemPainter extends CustomPainter {
     canvas.drawPath(leftPage, bookStroke);
     canvas.drawPath(rightPage, bookStroke);
 
-    // Subtle fountain-pen nib poised at the book spine
     final nibFill = Paint()
       ..color = inkColor
       ..style = PaintingStyle.fill;
@@ -84,7 +84,6 @@ class _PaperPenEmblemPainter extends CustomPainter {
 
     canvas.drawPath(nibPath, nibFill);
 
-    // Nib ink slit & breath hole
     final nibCutout = Paint()
       ..color = AppColors.softCream
       ..style = PaintingStyle.fill;
@@ -108,21 +107,29 @@ class BrandWordmark extends StatelessWidget {
     this.showSubtitle = true,
     this.lightText = false,
     this.emblemSize = 40,
+    this.allowMultiLine = false,
   });
 
   final bool showSubtitle;
   final bool lightText;
   final double emblemSize;
+  final bool allowMultiLine;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final isCompact = width < 480;
     final primaryText = lightText ? AppColors.paperWhite : AppColors.charcoal;
-    final secondaryText =
-        lightText ? AppColors.softCream.withValues(alpha: 0.85) : AppColors.warmBrown;
+    final secondaryText = lightText
+        ? AppColors.softCream.withValues(alpha: 0.85)
+        : AppColors.warmBrown;
 
     return Semantics(
-      label: 'Paper Pen Publishing House',
+      excludeSemantics: true,
+      label: showSubtitle
+          ? 'Paper Pen Publishing House — North Bengal Book Fairs, Est. 2022'
+          : 'Paper Pen Publishing House',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -136,7 +143,7 @@ class BrandWordmark extends StatelessWidget {
                 : AppColors.borderSand,
             inkColor: lightText ? AppColors.paperWhite : AppColors.deepBurgundy,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: isCompact ? 9 : 12),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,19 +151,24 @@ class BrandWordmark extends StatelessWidget {
               children: [
                 Text(
                   'Paper Pen Publishing House',
-                  maxLines: 1,
+                  maxLines: allowMultiLine ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
-                    fontSize: 18,
+                    fontSize: allowMultiLine
+                        ? 16
+                        : isCompact
+                        ? 13.8
+                        : 18,
                     fontWeight: FontWeight.w700,
                     color: primaryText,
                     letterSpacing: -0.1,
+                    height: 1.2,
                   ),
                 ),
                 if (showSubtitle)
                   Text(
                     'North Bengal Book Fairs • Est. 2022',
-                    maxLines: 1,
+                    maxLines: allowMultiLine ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
                       fontSize: 11.5,

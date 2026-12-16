@@ -47,6 +47,7 @@ class HeroSection extends StatelessWidget {
         const SizedBox(height: 20),
         Semantics(
           header: true,
+          headingLevel: 1,
           child: Text(
             'Good Books Shouldn\'t Be a Luxury.',
             style: (isDesktop
@@ -218,12 +219,14 @@ class _TrustNote extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: AppColors.deepBurgundy),
         const SizedBox(width: 6),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.charcoalMuted,
-                fontWeight: FontWeight.w500,
-              ),
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.charcoalMuted,
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
         ),
       ],
     );

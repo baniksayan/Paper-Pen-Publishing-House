@@ -4,8 +4,8 @@ import 'package:paper_pen_publishing_house/domain/models/book.dart';
 import 'package:paper_pen_publishing_house/ui/core/state/enquiry_bag_controller.dart';
 import 'package:paper_pen_publishing_house/ui/core/widgets/book_card.dart';
 
-/// Responsive multi-column grid of [BookCard]s adapting cleanly from
-/// 1 column on narrow phones up to 4 columns on wide desktop viewports.
+/// Responsive multi-column grid of [BookCard]s that grows organically with
+/// text scaling and adapts cleanly from 1 column on narrow phones to 4 on desktop.
 class ResponsiveBookGrid extends StatelessWidget {
   /// Creates a [ResponsiveBookGrid].
   const ResponsiveBookGrid({
@@ -34,33 +34,47 @@ class ResponsiveBookGrid extends StatelessWidget {
             ? 2
             : 1;
         const spacing = 18.0;
-        final cardWidth = (maxW - spacing * (columns - 1)) / columns;
-        final cardHeight = columns == 1 ? 392.0 : 418.0;
-        final aspectRatio = (cardWidth / cardHeight).clamp(0.54, 1.15);
+
+        final rows = <List<Book>>[];
+        for (var i = 0; i < books.length; i += columns) {
+          rows.add(
+            books.sublist(i, (i + columns).clamp(0, books.length)),
+          );
+        }
 
         return ListenableBuilder(
           listenable: enquiryBag,
           builder: (context, _) {
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: books.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: spacing,
-                mainAxisSpacing: spacing,
-                childAspectRatio: aspectRatio,
-              ),
-              itemBuilder: (context, index) {
-                final book = books[index];
-                return BookCard(
-                  book: book,
-                  inEnquiryBag: enquiryBag.contains(book.id),
-                  onTapDetail: () => onTapBook(book),
-                  onEnquireWhatsapp: () => onEnquireBook(book),
-                  onToggleBag: () => enquiryBag.toggleBook(book),
-                );
-              },
+            return Column(
+              children: [
+                for (var r = 0; r < rows.length; r++) ...[
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var c = 0; c < columns; c++) ...[
+                          if (c < rows[r].length)
+                            Expanded(
+                              child: BookCard(
+                                book: rows[r][c],
+                                inEnquiryBag: enquiryBag.contains(rows[r][c].id),
+                                onTapDetail: () => onTapBook(rows[r][c]),
+                                onEnquireWhatsapp: () =>
+                                    onEnquireBook(rows[r][c]),
+                                onToggleBag: () =>
+                                    enquiryBag.toggleBook(rows[r][c]),
+                              ),
+                            )
+                          else
+                            const Expanded(child: SizedBox.shrink()),
+                          if (c < columns - 1) const SizedBox(width: spacing),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (r < rows.length - 1) const SizedBox(height: spacing),
+                ],
+              ],
             );
           },
         );

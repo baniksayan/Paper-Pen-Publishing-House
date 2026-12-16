@@ -38,6 +38,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final GlobalKey _exploreBooksKey = GlobalKey();
   final GlobalKey _bookFairsKey = GlobalKey();
+  final FocusNode _exploreBooksFocus = FocusNode();
+  final FocusNode _bookFairsFocus = FocusNode();
 
   @override
   void initState() {
@@ -45,7 +47,14 @@ class _HomePageState extends State<HomePage> {
     widget.viewModel.load();
   }
 
-  void _scrollToKey(GlobalKey key) {
+  @override
+  void dispose() {
+    _exploreBooksFocus.dispose();
+    _bookFairsFocus.dispose();
+    super.dispose();
+  }
+
+  void _scrollToSection(GlobalKey key, FocusNode focusNode) {
     final targetContext = key.currentContext;
     if (targetContext == null) return;
     Scrollable.ensureVisible(
@@ -54,6 +63,7 @@ class _HomePageState extends State<HomePage> {
       curve: Curves.easeOutCubic,
       alignment: 0.02,
     );
+    focusNode.requestFocus();
   }
 
   @override
@@ -73,6 +83,7 @@ class _HomePageState extends State<HomePage> {
                   child: Center(
                     child: CircularProgressIndicator(
                       color: AppColors.deepBurgundy,
+                      semanticsLabel: 'Loading Paper Pen Publishing House',
                     ),
                   ),
                 )
@@ -81,31 +92,41 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     HeroSection(
                       siteConfig: vm.siteConfig,
-                      onExploreBooks: () => _scrollToKey(_exploreBooksKey),
-                      onDiscoverFairs: () => _scrollToKey(_bookFairsKey),
+                      onExploreBooks: () => _scrollToSection(
+                        _exploreBooksKey,
+                        _exploreBooksFocus,
+                      ),
+                      onDiscoverFairs: () =>
+                          _scrollToSection(_bookFairsKey, _bookFairsFocus),
                     ),
                     OurStorySection(siteConfig: vm.siteConfig),
-                    KeyedSubtree(
-                      key: _exploreBooksKey,
-                      child: ExploreBooksSection(
-                        viewModel: vm,
-                        enquiryBag: widget.enquiryBag,
-                        siteConfig: vm.siteConfig,
-                        launcher: widget.launcher,
+                    Focus(
+                      focusNode: _exploreBooksFocus,
+                      child: KeyedSubtree(
+                        key: _exploreBooksKey,
+                        child: ExploreBooksSection(
+                          viewModel: vm,
+                          enquiryBag: widget.enquiryBag,
+                          siteConfig: vm.siteConfig,
+                          launcher: widget.launcher,
+                        ),
                       ),
                     ),
                     AffordableReadingSection(
                       siteConfig: vm.siteConfig,
                       launcher: widget.launcher,
                     ),
-                    KeyedSubtree(
-                      key: _bookFairsKey,
-                      child: BookFairExperienceSection(
-                        upcomingNotice: vm.upcomingEventsNotice,
-                        upcomingEvents: vm.upcomingEvents,
-                        historyEvents: vm.historyEvents,
-                        siteConfig: vm.siteConfig,
-                        launcher: widget.launcher,
+                    Focus(
+                      focusNode: _bookFairsFocus,
+                      child: KeyedSubtree(
+                        key: _bookFairsKey,
+                        child: BookFairExperienceSection(
+                          upcomingNotice: vm.upcomingEventsNotice,
+                          upcomingEvents: vm.upcomingEvents,
+                          historyEvents: vm.historyEvents,
+                          siteConfig: vm.siteConfig,
+                          launcher: widget.launcher,
+                        ),
                       ),
                     ),
                     const ReaderRewardsSection(),

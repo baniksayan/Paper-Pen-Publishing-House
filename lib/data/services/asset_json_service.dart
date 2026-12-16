@@ -11,7 +11,7 @@ class AssetJsonService {
 
   /// Loads a JSON object from [assetPath].
   Future<Map<String, dynamic>> loadJsonMap(String assetPath) async {
-    final raw = await _bundle.loadString(assetPath);
+    final raw = await _bundle.loadString(assetPath, cache: false);
     final decoded = jsonDecode(raw);
     if (decoded is Map<String, dynamic>) {
       return decoded;
